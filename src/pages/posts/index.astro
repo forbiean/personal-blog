@@ -58,7 +58,7 @@ const categories = ['全部', '技术', '设计', '生活', '思考', '阅读'];
             excerpt={featuredPost.data.description}
             pubDate={featuredPost.data.pubDate}
             category={featuredPost.data.category}
-            slug={featuredPost.slug}
+            slug={featuredPost.id.replace(/\.md$/, '')}
             cover={featuredPost.data.cover}
             featured={true}
           />
@@ -73,7 +73,7 @@ const categories = ['全部', '技术', '设计', '生活', '思考', '阅读'];
             excerpt={post.data.description}
             pubDate={post.data.pubDate}
             category={post.data.category}
-            slug={post.slug}
+            slug={post.id.replace(/\.md$/, '')}
             cover={post.data.cover}
           />
         ))}

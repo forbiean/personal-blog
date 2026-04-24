@@ -115,7 +115,7 @@ const recentPosts = sortedPosts.filter(p => !p.data.featured).slice(0, 5);
             excerpt={featuredPost.data.description}
             pubDate={featuredPost.data.pubDate}
             category={featuredPost.data.category}
-            slug={featuredPost.slug}
+            slug={featuredPost.id.replace(/\.md$/, '')}
             cover={featuredPost.data.cover}
             featured={true}
           />
@@ -129,7 +129,7 @@ const recentPosts = sortedPosts.filter(p => !p.data.featured).slice(0, 5);
             excerpt={post.data.description}
             pubDate={post.data.pubDate}
             category={post.data.category}
-            slug={post.slug}
+            slug={post.id.replace(/\.md$/, '')}
             cover={post.data.cover}
           />
         ))}
