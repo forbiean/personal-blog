@@ -1,0 +1,142 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const allPosts = await getCollection('posts');
+const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const featuredPost = sortedPosts.find(p => p.data.featured);
+const regularPosts = sortedPosts.filter(p => !p.data.featured);
+
+const categories = ['全部', '技术', '设计', '生活', '思考', '阅读'];
+---
+
+<BaseLayout title="文章列表 | 墨言">
+  <!-- Page Header -->
+  <section class="pt-32 pb-16 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="scroll-reveal">
+        <div class="inline-flex items-center gap-2 border px-4 py-2 mb-8" style="background-color: var(--bg-surface); border-color: var(--border-color);">
+          <span class="w-2 h-2 bg-cta rounded-full animate-pulse"></span>
+          <span class="text-sm font-medium" style="color: var(--text-muted);">探索与发现</span>
+        </div>
+        <h1 class="font-display text-6xl md:text-7xl lg:text-8xl font-bold leading-[0.95] mb-6" style="color: var(--text-primary);">
+          所有<br>
+          <span class="text-stroke cursor-default">文章</span>
+        </h1>
+        <p class="font-serif text-xl md:text-2xl leading-relaxed max-w-lg italic" style="color: var(--text-muted);">
+          "每一篇文章都是一次对话，在这里你可以找到关于技术、设计与生活的思考。"
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter Bar -->
+  <section class="pb-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="scroll-reveal flex flex-wrap items-center gap-3">
+        {categories.map((cat, i) => (
+          <button class={`filter-btn px-5 py-2.5 border border-primary text-sm font-medium cursor-pointer ${i === 0 ? 'active' : ''}`}>
+            {cat}
+          </button>
+        ))}
+        <div class="ml-auto flex items-center gap-2 text-sm" style="color: var(--text-muted);">
+          <span>共 {sortedPosts.length} 篇文章</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Article List -->
+  <section class="pb-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Featured Post -->
+      {featuredPost && (
+        <div class="mb-12">
+          <PostCard
+            title={featuredPost.data.title}
+            excerpt={featuredPost.data.description}
+            pubDate={featuredPost.data.pubDate}
+            category={featuredPost.data.category}
+            slug={featuredPost.slug}
+            cover={featuredPost.data.cover}
+            featured={true}
+          />
+        </div>
+      )}
+
+      <!-- Article Grid -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {regularPosts.map((post) => (
+          <PostCard
+            title={post.data.title}
+            excerpt={post.data.description}
+            pubDate={post.data.pubDate}
+            category={post.data.category}
+            slug={post.slug}
+            cover={post.data.cover}
+          />
+        ))}
+      </div>
+
+      <!-- Pagination -->
+      <div class="scroll-reveal mt-16 flex items-center justify-center gap-2">
+        <button class="pagination-btn w-10 h-10 flex items-center justify-center border border-primary cursor-pointer" style="color: var(--text-primary);">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        <button class="pagination-btn active w-10 h-10 flex items-center justify-center border border-primary text-sm font-medium cursor-pointer">1</button>
+        <button class="pagination-btn w-10 h-10 flex items-center justify-center border border-primary text-sm font-medium cursor-pointer" style="color: var(--text-primary);">2</button>
+        <button class="pagination-btn w-10 h-10 flex items-center justify-center border border-primary text-sm font-medium cursor-pointer" style="color: var(--text-primary);">3</button>
+        <span style="color: var(--text-muted);">...</span>
+        <button class="pagination-btn w-10 h-10 flex items-center justify-center border border-primary text-sm font-medium cursor-pointer" style="color: var(--text-primary);">12</button>
+        <button class="pagination-btn w-10 h-10 flex items-center justify-center border border-primary cursor-pointer" style="color: var(--text-primary);">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scrolling Tags Marquee -->
+  <div class="border-y-2 border-primary py-4 overflow-hidden">
+    <div class="flex whitespace-nowrap">
+      <div class="animate-marquee flex items-center gap-8 px-4">
+        <span class="font-display text-4xl font-bold text-stroke">技术</span>
+        <span class="text-cta text-2xl">*</span>
+        <span class="font-display text-4xl font-bold text-stroke">设计</span>
+        <span class="text-accent-red text-2xl">*</span>
+        <span class="font-display text-4xl font-bold text-stroke">生活</span>
+        <span class="text-accent-yellow text-2xl">*</span>
+        <span class="font-display text-4xl font-bold text-stroke">思考</span>
+        <span class="text-cta text-2xl">*</span>
+        <span class="font-display text-4xl font-bold text-stroke">阅读</span>
+        <span class="text-accent-red text-2xl">*</span>
+        <span class="font-display text-4xl font-bold text-stroke">旅行</span>
+        <span class="text-accent-yellow text-2xl">*</span>
+      </div>
+      <div class="animate-marquee flex items-center gap-8 px-4" aria-hidden="true">
+        <span class="font-display text-4xl font-bold text-stroke">技术</span>
+        <span class="text-cta text-2xl">*</span>
+        <span class="font-display text-4xl font-bold text-stroke">设计</span>
+        <span class="text-accent-red text-2xl">*</span>
+        <span class="font-display text-4xl font-bold text-stroke">生活</span>
+        <span class="text-accent-yellow text-2xl">*</span>
+        <span class="font-display text-4xl font-bold text-stroke">思考</span>
+        <span class="text-cta text-2xl">*</span>
+        <span class="font-display text-4xl font-bold text-stroke">阅读</span>
+        <span class="text-accent-red text-2xl">*</span>
+        <span class="font-display text-4xl font-bold text-stroke">旅行</span>
+        <span class="text-accent-yellow text-2xl">*</span>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
