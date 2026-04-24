@@ -1,4 +1,8 @@
 ---
+import { siteConfig, footerConfig } from '../config/site';
+
+const { name, logo, copyright } = siteConfig;
+const { description, sections } = footerConfig;
 ---
 <footer class="py-16 transition-colors duration-300" style="background-color: #18181B;">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -6,34 +10,34 @@
       <div class="md:col-span-2">
         <div class="flex items-center gap-3 mb-6">
           <div class="w-10 h-10 bg-white flex items-center justify-center">
-            <span class="font-display text-lg font-bold" style="color: #18181B;">墨</span>
+            <span class="font-display text-lg font-bold" style="color: #18181B;">{logo}</span>
           </div>
-          <span class="font-display text-2xl font-bold text-white">墨言</span>
+          <span class="font-display text-2xl font-bold text-white">{name}</span>
         </div>
         <p class="text-white/60 max-w-sm leading-relaxed">
-          记录技术、生活与那些转瞬即逝的灵感。在文字中寻找自己，在分享中连接世界。
+          {description}
         </p>
       </div>
       <div>
-        <h4 class="font-display font-bold text-white mb-4">导航</h4>
+        <h4 class="font-display font-bold text-white mb-4">{sections.navigation.title}</h4>
         <ul class="space-y-2 text-white/60">
-          <li><a href="/" class="hover:text-white transition-colors">首页</a></li>
-          <li><a href="/posts" class="hover:text-white transition-colors">文章</a></li>
-          <li><a href="/about" class="hover:text-white transition-colors">关于</a></li>
+          {sections.navigation.links.map(link => (
+            <li><a href={link.href} class="hover:text-white transition-colors">{link.label}</a></li>
+          ))}
         </ul>
       </div>
       <div>
-        <h4 class="font-display font-bold text-white mb-4">联系</h4>
+        <h4 class="font-display font-bold text-white mb-4">{sections.contact.title}</h4>
         <ul class="space-y-2 text-white/60">
-          <li><a href="#" class="hover:text-white transition-colors">GitHub</a></li>
-          <li><a href="#" class="hover:text-white transition-colors">Twitter</a></li>
-          <li><a href="#" class="hover:text-white transition-colors">Email</a></li>
+          {sections.contact.links.map(link => (
+            <li><a href={link.href} class="hover:text-white transition-colors">{link.label}</a></li>
+          ))}
         </ul>
       </div>
     </div>
     <div class="border-t border-white/10 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-      <p class="text-white/40 text-sm"> 2024 墨言. All rights reserved.</p>
-      <p class="text-white/40 text-sm">用热爱构建，用文字记录</p>
+      <p class="text-white/40 text-sm"> {copyright.year} {copyright.holder}. {copyright.suffix}</p>
+      <p class="text-white/40 text-sm">{copyright.tagline}</p>
     </div>
   </div>
 </footer>

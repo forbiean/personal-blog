@@ -1,18 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig, aboutConfig } from '../config/site';
+
+const { hero, sections } = aboutConfig;
+const { author } = siteConfig;
 ---
 
-<BaseLayout title="关于 | 墨言">
+<BaseLayout title={`关于 | ${siteConfig.name}`}>
   <section class="pt-32 pb-24">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="scroll-reveal">
         <div class="inline-flex items-center gap-2 border px-4 py-2 mb-8" style="background-color: var(--bg-surface); border-color: var(--border-color);">
           <span class="w-2 h-2 bg-cta rounded-full animate-pulse"></span>
-          <span class="text-sm font-medium" style="color: var(--text-muted);">关于我</span>
+          <span class="text-sm font-medium" style="color: var(--text-muted);">{hero.badge}</span>
         </div>
         <h1 class="font-display text-6xl md:text-7xl font-bold leading-[0.95] mb-12" style="color: var(--text-primary);">
-          你好，<br>
-          <span class="text-stroke cursor-default">我是墨言</span>
+          {hero.title.line1}<br>
+          <span class="text-stroke cursor-default">{hero.title.line2}{hero.title.highlight}</span>
         </h1>
       </div>
 
@@ -20,35 +24,34 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <div class="md:col-span-2">
           <div class="scroll-reveal">
             <div class="aspect-[3/4] overflow-hidden bg-secondary">
-              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="墨言" class="w-full h-full object-cover" />
+              <img src={author.avatar} alt={author.name} class="w-full h-full object-cover" />
             </div>
           </div>
         </div>
         <div class="md:col-span-3">
           <div class="scroll-reveal article-content">
             <p class="font-serif text-xl leading-relaxed italic mb-8" style="color: var(--text-muted);">
-              "我相信文字的力量，相信技术可以改变世界，更相信在这个快节奏的时代，慢下来思考是一种珍贵的能力。"
+              "{author.bio}"
             </p>
 
-            <h2>关于这个博客</h2>
-            <p>墨言是我个人博客的名字，取自"墨写千言"之意。这里记录我在技术探索、设计思考和生活中的所见所闻。</p>
-            <p>我是一名前端工程师，专注于工程化、架构设计和用户体验。工作之余，我喜欢阅读、旅行和摄影。</p>
+            <h2>{sections.aboutBlog.title}</h2>
+            {sections.aboutBlog.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
 
-            <h2>技术栈</h2>
+            <h2>{sections.techStack.title}</h2>
             <ul>
-              <li>前端框架：React、Vue、Astro</li>
-              <li>工程化：Vite、Webpack、Turborepo</li>
-              <li>样式：Tailwind CSS、CSS Modules</li>
-              <li>后端：Node.js、Python</li>
-              <li>部署：Vercel、Docker</li>
+              {sections.techStack.items.map((item) => (
+                <li><strong>{item.category}：</strong>{item.items}</li>
+              ))}
             </ul>
 
-            <h2>联系我</h2>
-            <p>如果你对我的文章有任何想法，或者想讨论技术问题，欢迎通过以下方式联系我：</p>
+            <h2>{sections.contact.title}</h2>
+            <p>{sections.contact.description}</p>
             <ul>
-              <li>GitHub: <a href="#">@moyan</a></li>
-              <li>Twitter: <a href="#">@moyan_dev</a></li>
-              <li>Email: <a href="mailto:hello@moyan.blog">hello@moyan.blog</a></li>
+              {sections.contact.links.map((link) => (
+                <li>{link.platform}：<a href={link.url}>{link.username}</a></li>
+              ))}
             </ul>
           </div>
         </div>

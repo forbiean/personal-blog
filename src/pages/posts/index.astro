@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { siteConfig, postsConfig, postCardConfig } from '../../config/site';
 
 const allPosts = await getCollection('posts');
 const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -16,25 +17,26 @@ const postsData = sortedPosts.map(post => ({
   featured: post.data.featured,
 }));
 
-const categories = ['全部', '技术', '设计', '生活', '思考', '阅读'];
-const POSTS_PER_PAGE = 10;
+const { categories, pagination } = siteConfig;
+const { hero, filter } = postsConfig;
+const POSTS_PER_PAGE = pagination.postsPerPage;
 ---
 
-<BaseLayout title="文章列表 | 墨言">
+<BaseLayout title={`文章列表 | ${siteConfig.name}`}>
   <!-- Page Header -->
   <section class="pt-32 pb-16 relative overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="scroll-reveal">
         <div class="inline-flex items-center gap-2 border px-4 py-2 mb-8" style="background-color: var(--bg-surface); border-color: var(--border-color);">
           <span class="w-2 h-2 bg-cta rounded-full animate-pulse"></span>
-          <span class="text-sm font-medium" style="color: var(--text-muted);">探索与发现</span>
+          <span class="text-sm font-medium" style="color: var(--text-muted);">{hero.badge}</span>
         </div>
         <h1 class="font-display text-6xl md:text-7xl lg:text-8xl font-bold leading-[0.95] mb-6" style="color: var(--text-primary);">
-          所有<br>
-          <span class="text-stroke cursor-default">文章</span>
+          {hero.title.line1}<br>
+          <span class="text-stroke cursor-default">{hero.title.line2}</span>
         </h1>
         <p class="font-serif text-xl md:text-2xl leading-relaxed max-w-lg italic" style="color: var(--text-muted);">
-          "每一篇文章都是一次对话，在这里你可以找到关于技术、设计与生活的思考。"
+          "{hero.description}"
         </p>
       </div>
     </div>
@@ -53,7 +55,7 @@ const POSTS_PER_PAGE = 10;
           </button>
         ))}
         <div class="ml-auto flex items-center gap-2 text-sm" style="color: var(--text-muted);">
-          <span id="posts-count">共 {sortedPosts.length} 篇文章</span>
+          <span id="posts-count">{filter.postsCountLabel.replace('{count}', String(sortedPosts.length))}</span>
         </div>
       </div>
     </div>
@@ -69,7 +71,7 @@ const POSTS_PER_PAGE = 10;
 
       <!-- Empty State -->
       <div id="empty-state" class="hidden text-center py-20">
-        <p class="text-xl" style="color: var(--text-muted);">该分类下暂无文章</p>
+        <p class="text-xl" style="color: var(--text-muted);">{filter.emptyState}</p>
       </div>
 
       <!-- Pagination -->
@@ -83,284 +85,267 @@ const POSTS_PER_PAGE = 10;
   <div class="border-y-2 border-primary py-4 overflow-hidden">
     <div class="flex whitespace-nowrap">
       <div class="animate-marquee flex items-center gap-8 px-4">
-        <span class="font-display text-4xl font-bold text-stroke">技术</span>
-        <span class="text-cta text-2xl">*</span>
-        <span class="font-display text-4xl font-bold text-stroke">设计</span>
-        <span class="text-accent-red text-2xl">*</span>
-        <span class="font-display text-4xl font-bold text-stroke">生活</span>
-        <span class="text-accent-yellow text-2xl">*</span>
-        <span class="font-display text-4xl font-bold text-stroke">思考</span>
-        <span class="text-cta text-2xl">*</span>
-        <span class="font-display text-4xl font-bold text-stroke">阅读</span>
-        <span class="text-accent-red text-2xl">*</span>
-        <span class="font-display text-4xl font-bold text-stroke">旅行</span>
-        <span class="text-accent-yellow text-2xl">*</span>
+        {siteConfig.marqueeTags.map((tag, index) => (
+          <>
+            <span class="font-display text-4xl font-bold text-stroke">{tag}</span>
+            <span class={`text-2xl ${index % 3 === 0 ? 'text-cta' : index % 3 === 1 ? 'text-accent-red' : 'text-accent-yellow'}`}>*</span>
+          </>
+        ))}
       </div>
       <div class="animate-marquee flex items-center gap-8 px-4" aria-hidden="true">
-        <span class="font-display text-4xl font-bold text-stroke">技术</span>
-        <span class="text-cta text-2xl">*</span>
-        <span class="font-display text-4xl font-bold text-stroke">设计</span>
-        <span class="text-accent-red text-2xl">*</span>
-        <span class="font-display text-4xl font-bold text-stroke">生活</span>
-        <span class="text-accent-yellow text-2xl">*</span>
-        <span class="font-display text-4xl font-bold text-stroke">思考</span>
-        <span class="text-cta text-2xl">*</span>
-        <span class="font-display text-4xl font-bold text-stroke">阅读</span>
-        <span class="text-accent-red text-2xl">*</span>
-        <span class="font-display text-4xl font-bold text-stroke">旅行</span>
-        <span class="text-accent-yellow text-2xl">*</span>
+        {siteConfig.marqueeTags.map((tag, index) => (
+          <>
+            <span class="font-display text-4xl font-bold text-stroke">{tag}</span>
+            <span class={`text-2xl ${index % 3 === 0 ? 'text-cta' : index % 3 === 1 ? 'text-accent-red' : 'text-accent-yellow'}`}>*</span>
+          </>
+        ))}
       </div>
     </div>
   </div>
 
-  <script is:inline>
-    const postsDataJson = '[{"title":"从零构建现代前端工程化体系","excerpt":"探讨如何在大型项目中建立可维护的前端架构，包括模块化设计、组件化开发、自动化测试等核心实践","pubDate":"2024-03-15T00:00:00.000Z","category":"技术","slug":"frontend-engineering","cover":"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&q=80","featured":true},{"title":"色彩心理学在UI设计中的应用","excerpt":"深入理解色彩如何影响用户情绪与行为，以及如何在设计中运用色彩理论","pubDate":"2024-03-10T00:00:00.000Z","category":"设计","slug":"color-psychology","cover":"https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=600&q=80","featured":false}]';
-    const POSTS_PER_PAGE = 10;
-    
-    const postsData = JSON.parse(postsDataJson);
-    console.log('postsData loaded:', postsData.length, 'posts');
-    
-    let currentCategory = '全部';
-    let currentPage = 1;
-    
-    // Format date
-    function formatDate(dateString) {
-      const date = new Date(dateString);
-      return (date.getMonth() + 1) + '月' + date.getDate() + '日';
-    }
-    
-    // Get filtered posts
-    function getFilteredPosts() {
-      console.log('getFilteredPosts called, currentCategory:', currentCategory, 'postsData length:', postsData.length);
-      if (currentCategory === '全部') {
-        return postsData;
-      }
-      return postsData.filter(function(post) {
-        const match = post.category === currentCategory;
-        console.log('checking post:', post.title, 'category:', post.category, 'match:', match);
-        return match;
-      });
-    }
-    
-    // Get paginated posts
-    function getPaginatedPosts(posts) {
-      const start = (currentPage - 1) * POSTS_PER_PAGE;
-      const end = start + POSTS_PER_PAGE;
-      return posts.slice(start, end);
-    }
-    
-    // Get total pages
-    function getTotalPages(posts) {
-      return Math.ceil(posts.length / POSTS_PER_PAGE);
-    }
-    
-    // Render post card
-    function renderPostCard(post, isFeatured) {
-      const categoryColors = {
-        '技术': 'bg-cta/10 text-cta',
-        '设计': 'bg-accent-red/10 text-accent-red',
-        '生活': 'bg-accent-yellow/10 text-accent-yellow',
-        '思考': 'bg-secondary/10 text-secondary',
-        '阅读': 'bg-accent-red/10 text-accent-red',
-      };
-      const badgeClass = categoryColors[post.category] || 'bg-cta/10 text-cta';
+  <script is:inline define:vars={{ 
+    postsDataJson: JSON.stringify(postsData), 
+    postsPerPage: POSTS_PER_PAGE, 
+    authorName: postCardConfig.author.name, 
+    authorRole: postCardConfig.author.role, 
+    readMoreLabel: postCardConfig.readMoreLabel,
+    categoriesArray: categories,
+    siteLogo: siteConfig.logo
+  }}>
+    (function() {
+      const postsData = JSON.parse(postsDataJson);
+      const categories = categoriesArray;
+      const POSTS_PER_PAGE = postsPerPage;
       
-      if (isFeatured) {
-        return '<div class="md:col-span-2 lg:col-span-3 mb-4">' +
-          '<a href="/posts/' + post.slug + '" class="block blog-card group cursor-pointer border scroll-reveal" style="background-color: var(--bg-surface); border-color: var(--border-color);">' +
-            '<div class="grid md:grid-cols-2">' +
-              '<div class="overflow-hidden aspect-[4/3] md:aspect-auto">' +
-                '<img src="' + (post.cover || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80') + '" alt="' + post.title + '" class="card-image w-full h-full object-cover transition-transform duration-700" />' +
-              '</div>' +
-              '<div class="p-8 md:p-12 flex flex-col justify-center">' +
-                '<div class="flex items-center gap-3 mb-4">' +
-                  '<span class="tag-badge px-3 py-1 text-xs font-semibold ' + badgeClass + '">' + post.category + '</span>' +
-                  '<span class="text-sm" style="color: var(--text-muted);">' + formatDate(post.pubDate) + '</span>' +
-                '</div>' +
-                '<h3 class="font-display text-3xl md:text-4xl font-bold mb-4 group-hover:text-cta transition-colors leading-tight" style="color: var(--text-primary);">' +
-                  post.title +
-                '</h3>' +
-                '<p class="font-serif text-lg leading-relaxed mb-6" style="color: var(--text-muted);">' +
-                  post.excerpt +
-                '</p>' +
-                '<div class="flex items-center gap-3">' +
-                  '<div class="w-10 h-10 flex items-center justify-center" style="background-color: var(--text-primary);">' +
-                    '<span class="text-sm font-bold" style="color: var(--bg-primary);">墨</span>' +
-                  '</div>' +
-                  '<div>' +
-                    '<div class="font-medium" style="color: var(--text-primary);">墨言</div>' +
-                    '<div class="text-sm" style="color: var(--text-muted);">前端工程师</div>' +
-                  '</div>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-          '</a>' +
-        '</div>';
+      let currentCategory = categories[0];
+      let currentPage = 1;
+      
+      // Format date
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        return (date.getMonth() + 1) + '月' + date.getDate() + '日';
       }
       
-      return '<a href="/posts/' + post.slug + '" class="block blog-card group cursor-pointer border scroll-reveal" style="background-color: var(--bg-surface); border-color: var(--border-color);">' +
-        '<div class="overflow-hidden aspect-[16/10]">' +
-          '<img src="' + (post.cover || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&q=80') + '" alt="' + post.title + '" class="card-image w-full h-full object-cover transition-transform duration-700" />' +
-        '</div>' +
-        '<div class="p-6">' +
-          '<div class="flex items-center gap-3 mb-3">' +
-            '<span class="tag-badge px-3 py-1 text-xs font-semibold ' + badgeClass + '">' + post.category + '</span>' +
-            '<span class="text-sm" style="color: var(--text-muted);">' + formatDate(post.pubDate) + '</span>' +
-          '</div>' +
-          '<h3 class="font-display text-xl font-bold mb-3 group-hover:text-cta transition-colors leading-tight" style="color: var(--text-primary);">' +
-            post.title +
-          '</h3>' +
-          '<p class="text-sm leading-relaxed mb-4" style="color: var(--text-muted);">' +
-            post.excerpt +
-          '</p>' +
-          '<span class="flex items-center gap-2 text-cta font-medium text-sm">' +
-            '阅读更多' +
-            '<svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>' +
-          '</span>' +
-        '</div>' +
-      '</a>';
-    }
-    
-    // Render pagination
-    function renderPagination(totalPages) {
-      const paginationEl = document.getElementById('pagination');
-      
-      if (totalPages <= 1) {
-        paginationEl.innerHTML = '';
-        return;
-      }
-      
-      let html = '';
-      
-      // Previous button
-      html += '<button ' +
-        'class="pagination-btn w-10 h-10 flex items-center justify-center border border-primary cursor-pointer transition-colors ' + (currentPage === 1 ? 'opacity-50 cursor-not-allowed' : '') + '" ' +
-        'style="color: var(--text-primary); border-color: var(--border-color);" ' +
-        (currentPage === 1 ? 'disabled' : '') +
-        ' data-page="' + (currentPage - 1) + '">' +
-        '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>' +
-      '</button>';
-      
-      // Page numbers
-      for (let i = 1; i <= totalPages; i++) {
-        const isActive = i === currentPage;
-        html += '<button ' +
-          'class="pagination-btn w-10 h-10 flex items-center justify-center border text-sm font-medium cursor-pointer transition-colors ' + (isActive ? 'active bg-primary text-white' : '') + '" ' +
-          'style="color: ' + (isActive ? '#fff' : 'var(--text-primary)') + '; border-color: var(--border-color);" ' +
-          'data-page="' + i + '">' +
-          i +
-        '</button>';
-      }
-      
-      // Next button
-      html += '<button ' +
-        'class="pagination-btn w-10 h-10 flex items-center justify-center border border-primary cursor-pointer transition-colors ' + (currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : '') + '" ' +
-        'style="color: var(--text-primary); border-color: var(--border-color);" ' +
-        (currentPage === totalPages ? 'disabled' : '') +
-        ' data-page="' + (currentPage + 1) + '">' +
-        '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>' +
-      '</button>';
-      
-      paginationEl.innerHTML = html;
-      
-      // Add click handlers to pagination buttons
-      paginationEl.querySelectorAll('button[data-page]').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          const page = parseInt(this.dataset.page);
-          if (page >= 1 && page <= totalPages) {
-            currentPage = page;
-            renderPosts();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
+      // Get filtered posts
+      function getFilteredPosts() {
+        if (currentCategory === categories[0]) {
+          return postsData;
+        }
+        return postsData.filter(function(post) {
+          return post.category === currentCategory;
         });
-      });
-    }
-    
-    // Render posts
-    function renderPosts() {
-      console.log('renderPosts called');
-      const gridEl = document.getElementById('posts-grid');
-      const emptyStateEl = document.getElementById('empty-state');
-      const postsCountEl = document.getElementById('posts-count');
-      
-      const filteredPosts = getFilteredPosts();
-      console.log('filteredPosts:', filteredPosts.length);
-      const paginatedPosts = getPaginatedPosts(filteredPosts);
-      console.log('paginatedPosts:', paginatedPosts.length);
-      const totalPages = getTotalPages(filteredPosts);
-      
-      // Update posts count
-      postsCountEl.textContent = '共 ' + filteredPosts.length + ' 篇文章';
-      
-      // Show empty state if no posts
-      if (filteredPosts.length === 0) {
-        gridEl.innerHTML = '';
-        emptyStateEl.classList.remove('hidden');
-        renderPagination(0);
-        return;
       }
       
-      emptyStateEl.classList.add('hidden');
+      // Get paginated posts
+      function getPaginatedPosts(posts) {
+        const start = (currentPage - 1) * POSTS_PER_PAGE;
+        const end = start + POSTS_PER_PAGE;
+        return posts.slice(start, end);
+      }
       
-      // Render posts
-      let html = '';
-      paginatedPosts.forEach(function(post) {
-        html += renderPostCard(post, post.featured);
-      });
-      console.log('html length:', html.length);
-      gridEl.innerHTML = html;
-      console.log('gridEl innerHTML set, length:', gridEl.innerHTML.length);
+      // Get total pages
+      function getTotalPages(posts) {
+        return Math.ceil(posts.length / POSTS_PER_PAGE);
+      }
       
-      // Add revealed class to scroll-reveal elements
-      gridEl.querySelectorAll('.scroll-reveal').forEach(function(el) {
-        el.classList.add('revealed');
-      });
+      // Render post card
+      function renderPostCard(post, isFeatured) {
+        const categoryColors = {
+          '技术': 'bg-cta/10 text-cta',
+          '设计': 'bg-accent-red/10 text-accent-red',
+          '生活': 'bg-accent-yellow/10 text-accent-yellow',
+          '思考': 'bg-secondary/10 text-secondary',
+          '阅读': 'bg-accent-red/10 text-accent-red',
+        };
+        const badgeClass = categoryColors[post.category] || 'bg-cta/10 text-cta';
+        
+        if (isFeatured) {
+          return '<div class="md:col-span-2 lg:col-span-3 mb-4">' +
+            '<a href="/posts/' + post.slug + '" class="block blog-card group cursor-pointer border scroll-reveal" style="background-color: var(--bg-surface); border-color: var(--border-color);">' +
+              '<div class="grid md:grid-cols-2">' +
+                '<div class="overflow-hidden aspect-[4/3] md:aspect-auto">' +
+                  '<img src="' + (post.cover || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80') + '" alt="' + post.title + '" class="card-image w-full h-full object-cover transition-transform duration-700" />' +
+                '</div>' +
+                '<div class="p-8 md:p-12 flex flex-col justify-center">' +
+                  '<div class="flex items-center gap-3 mb-4">' +
+                    '<span class="tag-badge px-3 py-1 text-xs font-semibold ' + badgeClass + '">' + post.category + '</span>' +
+                    '<span class="text-sm" style="color: var(--text-muted);">' + formatDate(post.pubDate) + '</span>' +
+                  '</div>' +
+                  '<h3 class="font-display text-3xl md:text-4xl font-bold mb-4 group-hover:text-cta transition-colors leading-tight" style="color: var(--text-primary);">' +
+                    post.title +
+                  '</h3>' +
+                  '<p class="font-serif text-lg leading-relaxed mb-6" style="color: var(--text-muted);">' +
+                    post.excerpt +
+                  '</p>' +
+                  '<div class="flex items-center gap-3">' +
+                    '<div class="w-10 h-10 flex items-center justify-center" style="background-color: var(--text-primary);">' +
+                      '<span class="text-sm font-bold" style="color: var(--bg-primary);">' + siteLogo + '</span>' +
+                    '</div>' +
+                    '<div>' +
+                      '<div class="font-medium" style="color: var(--text-primary);">' + authorName + '</div>' +
+                      '<div class="text-sm" style="color: var(--text-muted);">' + authorRole + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</a>' +
+          '</div>';
+        }
+        
+        return '<a href="/posts/' + post.slug + '" class="block blog-card group cursor-pointer border scroll-reveal" style="background-color: var(--bg-surface); border-color: var(--border-color);">' +
+          '<div class="overflow-hidden aspect-[16/10]">' +
+            '<img src="' + (post.cover || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&q=80') + '" alt="' + post.title + '" class="card-image w-full h-full object-cover transition-transform duration-700" />' +
+          '</div>' +
+          '<div class="p-6">' +
+            '<div class="flex items-center gap-3 mb-3">' +
+              '<span class="tag-badge px-3 py-1 text-xs font-semibold ' + badgeClass + '">' + post.category + '</span>' +
+              '<span class="text-sm" style="color: var(--text-muted);">' + formatDate(post.pubDate) + '</span>' +
+            '</div>' +
+            '<h3 class="font-display text-xl font-bold mb-3 group-hover:text-cta transition-colors leading-tight" style="color: var(--text-primary);">' +
+              post.title +
+            '</h3>' +
+            '<p class="text-sm leading-relaxed mb-4" style="color: var(--text-muted);">' +
+              post.excerpt +
+            '</p>' +
+            '<span class="flex items-center gap-2 text-cta font-medium text-sm">' +
+              readMoreLabel +
+              '<svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>' +
+            '</span>' +
+          '</div>' +
+        '</a>';
+      }
       
       // Render pagination
-      renderPagination(totalPages);
-      
-      // Check if content is still there after a short delay
-      setTimeout(function() {
-        console.log('After timeout, gridEl innerHTML length:', gridEl.innerHTML.length);
-      }, 100);
-    }
-    
-    // Initialize filter buttons
-    function initFilters() {
-      const buttons = document.querySelectorAll('.filter-btn');
-      
-      buttons.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          // Update active state
-          buttons.forEach(function(b) {
-            b.classList.remove('active');
-            b.style.backgroundColor = '';
-            b.style.color = '';
+      function renderPagination(totalPages) {
+        const paginationEl = document.getElementById('pagination');
+        
+        if (totalPages <= 1) {
+          paginationEl.innerHTML = '';
+          return;
+        }
+        
+        let html = '';
+        
+        // Previous button
+        html += '<button ' +
+          'class="pagination-btn w-10 h-10 flex items-center justify-center border border-primary cursor-pointer transition-colors ' + (currentPage === 1 ? 'opacity-50 cursor-not-allowed' : '') + '" ' +
+          'style="color: var(--text-primary); border-color: var(--border-color);" ' +
+          (currentPage === 1 ? 'disabled' : '') +
+          ' data-page="' + (currentPage - 1) + '">' +
+          '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>' +
+        '</button>';
+        
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+          const isActive = i === currentPage;
+          html += '<button ' +
+            'class="pagination-btn w-10 h-10 flex items-center justify-center border text-sm font-medium cursor-pointer transition-colors ' + (isActive ? 'active bg-primary text-white' : '') + '" ' +
+            'style="color: ' + (isActive ? '#fff' : 'var(--text-primary)') + '; border-color: var(--border-color);" ' +
+            'data-page="' + i + '">' +
+            i +
+          '</button>';
+        }
+        
+        // Next button
+        html += '<button ' +
+          'class="pagination-btn w-10 h-10 flex items-center justify-center border border-primary cursor-pointer transition-colors ' + (currentPage === totalPages ? 'opacity-50 cursor-not-allowed' : '') + '" ' +
+          'style="color: var(--text-primary); border-color: var(--border-color);" ' +
+          (currentPage === totalPages ? 'disabled' : '') +
+          ' data-page="' + (currentPage + 1) + '">' +
+          '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>' +
+        '</button>';
+        
+        paginationEl.innerHTML = html;
+        
+        // Add click handlers to pagination buttons
+        paginationEl.querySelectorAll('button[data-page]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            const page = parseInt(this.dataset.page);
+            if (page >= 1 && page <= totalPages) {
+              currentPage = page;
+              renderPosts();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
           });
-          this.classList.add('active');
-          this.style.backgroundColor = 'var(--text-primary)';
-          this.style.color = 'var(--bg-primary)';
-          
-          // Update category and reset page
-          currentCategory = this.dataset.category;
-          currentPage = 1;
-          
-          // Re-render posts
-          renderPosts();
         });
-      });
-      
-      // Set initial active state
-      const defaultBtn = buttons[0];
-      if (defaultBtn) {
-        defaultBtn.classList.add('active');
-        defaultBtn.style.backgroundColor = 'var(--text-primary)';
-        defaultBtn.style.color = 'var(--bg-primary)';
       }
-    }
-    
-    // Initialize
-    initFilters();
-    renderPosts();
+      
+      // Render posts
+      function renderPosts() {
+        const gridEl = document.getElementById('posts-grid');
+        const emptyStateEl = document.getElementById('empty-state');
+        const postsCountEl = document.getElementById('posts-count');
+        
+        const filteredPosts = getFilteredPosts();
+        const paginatedPosts = getPaginatedPosts(filteredPosts);
+        const totalPages = getTotalPages(filteredPosts);
+        
+        // Update posts count
+        postsCountEl.textContent = '共 ' + filteredPosts.length + ' 篇文章';
+        
+        // Show empty state if no posts
+        if (filteredPosts.length === 0) {
+          gridEl.innerHTML = '';
+          emptyStateEl.classList.remove('hidden');
+          renderPagination(0);
+          return;
+        }
+        
+        emptyStateEl.classList.add('hidden');
+        
+        // Render posts
+        let html = '';
+        paginatedPosts.forEach(function(post) {
+          html += renderPostCard(post, post.featured);
+        });
+        gridEl.innerHTML = html;
+        
+        // Add revealed class to scroll-reveal elements
+        gridEl.querySelectorAll('.scroll-reveal').forEach(function(el) {
+          el.classList.add('revealed');
+        });
+        
+        // Render pagination
+        renderPagination(totalPages);
+      }
+      
+      // Initialize filter buttons
+      function initFilters() {
+        const buttons = document.querySelectorAll('.filter-btn');
+        
+        buttons.forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            // Update active state
+            buttons.forEach(function(b) {
+              b.classList.remove('active');
+              b.style.backgroundColor = '';
+              b.style.color = '';
+            });
+            this.classList.add('active');
+            this.style.backgroundColor = 'var(--text-primary)';
+            this.style.color = 'var(--bg-primary)';
+            
+            // Update category and reset page
+            currentCategory = this.dataset.category;
+            currentPage = 1;
+            
+            // Re-render posts
+            renderPosts();
+          });
+        });
+        
+        // Set initial active state
+        const defaultBtn = buttons[0];
+        if (defaultBtn) {
+          defaultBtn.classList.add('active');
+          defaultBtn.style.backgroundColor = 'var(--text-primary)';
+          defaultBtn.style.color = 'var(--bg-primary)';
+        }
+      }
+      
+      // Initialize
+      initFilters();
+      renderPosts();
+    })();
   </script>
 </BaseLayout>

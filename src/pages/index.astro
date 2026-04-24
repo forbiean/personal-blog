@@ -2,14 +2,18 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
+import { siteConfig, homeConfig } from '../config/site';
 
 const allPosts = await getCollection('posts');
 const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const featuredPost = sortedPosts.find(p => p.data.featured);
 const recentPosts = sortedPosts.filter(p => !p.data.featured).slice(0, 5);
+
+const { hero, featured } = homeConfig;
+const { marqueeTags } = siteConfig;
 ---
 
-<BaseLayout title="墨言 | 个人博客">
+<BaseLayout title={`${siteConfig.name} | 个人博客`}>
   <!-- Hero Section -->
   <section class="pt-32 pb-20 relative overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -19,22 +23,22 @@ const recentPosts = sortedPosts.filter(p => !p.data.featured).slice(0, 5);
           <div class="scroll-reveal">
             <div class="inline-flex items-center gap-2 border px-4 py-2 mb-8" style="background-color: var(--bg-surface); border-color: var(--border-color);">
               <span class="w-2 h-2 bg-cta rounded-full animate-pulse"></span>
-              <span class="text-sm font-medium" style="color: var(--text-muted);">记录思考，分享生活</span>
+              <span class="text-sm font-medium" style="color: var(--text-muted);">{hero.badge}</span>
             </div>
             <h1 class="font-display text-6xl md:text-7xl lg:text-8xl font-bold leading-[0.95] mb-8" style="color: var(--text-primary);">
-              在文字中<br>
-              <span class="text-stroke cursor-default">寻找</span>自己
+              {hero.title.line1}<br>
+              <span class="text-stroke cursor-default">{hero.title.line2}</span>{hero.title.line3}
             </h1>
             <p class="font-serif text-xl md:text-2xl leading-relaxed mb-10 max-w-lg italic" style="color: var(--text-muted);">
-              "写作是一种思考的方式，也是一种存在的证明。在这里，我记录技术、生活与那些转瞬即逝的灵感。"
+              "{hero.description}"
             </p>
             <div class="flex flex-wrap gap-4">
-              <a href="/posts" class="bg-primary hover:bg-secondary text-white px-8 py-4 font-medium transition-all duration-300 hover:shadow-xl inline-flex items-center gap-2">
-                浏览文章
+              <a href={hero.primaryButton.href} class="bg-primary hover:bg-secondary text-white px-8 py-4 font-medium transition-all duration-300 hover:shadow-xl inline-flex items-center gap-2">
+                {hero.primaryButton.label}
                 <svg class="w-5 h-5 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
               </a>
-              <a href="/about" class="border-2 border-primary hover:bg-primary hover:text-white px-8 py-4 font-medium transition-all duration-300" style="color: var(--text-primary);">
-                了解更多
+              <a href={hero.secondaryButton.href} class="border-2 border-primary hover:bg-primary hover:text-white px-8 py-4 font-medium transition-all duration-300" style="color: var(--text-primary);">
+                {hero.secondaryButton.label}
               </a>
             </div>
           </div>
@@ -44,7 +48,7 @@ const recentPosts = sortedPosts.filter(p => !p.data.featured).slice(0, 5);
         <div class="col-span-12 lg:col-span-5 relative mt-12 lg:mt-0">
           <div class="relative animate-float">
             <div class="relative aspect-[4/5] overflow-hidden" style="background-color: var(--bg-elevated);">
-              <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=600&q=80" alt="博客主图" class="w-full h-full object-cover mix-blend-multiply opacity-90" />
+              <img src={hero.image} alt="博客主图" class="w-full h-full object-cover mix-blend-multiply opacity-90" />
               <div class="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent"></div>
             </div>
             <div class="absolute -top-6 -right-6 w-24 h-24 bg-cta flex items-center justify-center animate-spin-slow">
@@ -52,7 +56,7 @@ const recentPosts = sortedPosts.filter(p => !p.data.featured).slice(0, 5);
             </div>
             <div class="absolute -bottom-4 -left-4 border-2 border-primary p-4 shadow-xl" style="background-color: var(--bg-surface);">
               <div class="font-display text-3xl font-bold" style="color: var(--text-primary);">{allPosts.length}</div>
-              <div class="text-sm" style="color: var(--text-muted);">篇文章</div>
+              <div class="text-sm" style="color: var(--text-muted);">{hero.stats.label}</div>
             </div>
           </div>
         </div>
@@ -63,32 +67,20 @@ const recentPosts = sortedPosts.filter(p => !p.data.featured).slice(0, 5);
     <div class="mt-20 border-y-2 border-primary py-4 overflow-hidden">
       <div class="flex whitespace-nowrap">
         <div class="animate-marquee flex items-center gap-8 px-4">
-          <span class="font-display text-4xl font-bold text-stroke">技术</span>
-          <span class="text-cta text-2xl">*</span>
-          <span class="font-display text-4xl font-bold text-stroke">设计</span>
-          <span class="text-accent-red text-2xl">*</span>
-          <span class="font-display text-4xl font-bold text-stroke">生活</span>
-          <span class="text-accent-yellow text-2xl">*</span>
-          <span class="font-display text-4xl font-bold text-stroke">思考</span>
-          <span class="text-cta text-2xl">*</span>
-          <span class="font-display text-4xl font-bold text-stroke">阅读</span>
-          <span class="text-accent-red text-2xl">*</span>
-          <span class="font-display text-4xl font-bold text-stroke">旅行</span>
-          <span class="text-accent-yellow text-2xl">*</span>
+          {marqueeTags.map((tag, index) => (
+            <>
+              <span class="font-display text-4xl font-bold text-stroke">{tag}</span>
+              <span class={`text-2xl ${index % 3 === 0 ? 'text-cta' : index % 3 === 1 ? 'text-accent-red' : 'text-accent-yellow'}`}>*</span>
+            </>
+          ))}
         </div>
         <div class="animate-marquee flex items-center gap-8 px-4" aria-hidden="true">
-          <span class="font-display text-4xl font-bold text-stroke">技术</span>
-          <span class="text-cta text-2xl">*</span>
-          <span class="font-display text-4xl font-bold text-stroke">设计</span>
-          <span class="text-accent-red text-2xl">*</span>
-          <span class="font-display text-4xl font-bold text-stroke">生活</span>
-          <span class="text-accent-yellow text-2xl">*</span>
-          <span class="font-display text-4xl font-bold text-stroke">思考</span>
-          <span class="text-cta text-2xl">*</span>
-          <span class="font-display text-4xl font-bold text-stroke">阅读</span>
-          <span class="text-accent-red text-2xl">*</span>
-          <span class="font-display text-4xl font-bold text-stroke">旅行</span>
-          <span class="text-accent-yellow text-2xl">*</span>
+          {marqueeTags.map((tag, index) => (
+            <>
+              <span class="font-display text-4xl font-bold text-stroke">{tag}</span>
+              <span class={`text-2xl ${index % 3 === 0 ? 'text-cta' : index % 3 === 1 ? 'text-accent-red' : 'text-accent-yellow'}`}>*</span>
+            </>
+          ))}
         </div>
       </div>
     </div>
@@ -99,11 +91,11 @@ const recentPosts = sortedPosts.filter(p => !p.data.featured).slice(0, 5);
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 scroll-reveal">
         <div>
-          <span class="inline-block bg-cta/10 text-cta px-4 py-2 text-sm font-semibold mb-4">精选文章</span>
-          <h2 class="font-display text-5xl md:text-6xl font-bold" style="color: var(--text-primary);">最新思考</h2>
+          <span class="inline-block bg-cta/10 text-cta px-4 py-2 text-sm font-semibold mb-4">{featured.badge}</span>
+          <h2 class="font-display text-5xl md:text-6xl font-bold" style="color: var(--text-primary);">{featured.title}</h2>
         </div>
-        <a href="/posts" class="mt-6 md:mt-0 inline-flex items-center gap-2 font-medium hover:text-cta transition-colors group" style="color: var(--text-primary);">
-          查看全部文章
+        <a href={featured.viewAll.href} class="mt-6 md:mt-0 inline-flex items-center gap-2 font-medium hover:text-cta transition-colors group" style="color: var(--text-primary);">
+          {featured.viewAll.label}
           <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
         </a>
       </div>

@@ -1,0 +1,183 @@
+// 站点基础配置
+export const siteConfig = {
+  // 站点基本信息
+  name: '墨言',
+  logo: '墨',
+  description: '记录技术、生活与那些转瞬即逝的灵感。在文字中寻找自己，在分享中连接世界。',
+  url: 'https://moyan.blog',
+  
+  // 版权信息
+  copyright: {
+    year: 2024,
+    holder: '墨言',
+    suffix: 'All rights reserved.',
+    tagline: '用热爱构建，用文字记录',
+  },
+  
+  // 作者信息
+  author: {
+    name: '墨言',
+    role: '前端工程师',
+    bio: '我相信文字的力量，相信技术可以改变世界，更相信在这个快节奏的时代，慢下来思考是一种珍贵的能力。',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80',
+  },
+  
+  // 导航链接
+  navLinks: [
+    { href: '/', label: '首页' },
+    { href: '/posts', label: '文章' },
+    { href: '/about', label: '关于' },
+  ],
+  
+  // 分类标签
+  categories: ['全部', '技术', '设计', '生活', '思考', '阅读'],
+  
+  // 滚动标签
+  marqueeTags: ['技术', '设计', '生活', '思考', '阅读', '旅行'],
+  
+  // 社交链接
+  socialLinks: {
+    github: { label: 'GitHub', url: '#', username: '@moyan' },
+    twitter: { label: 'Twitter', url: '#', username: '@moyan_dev' },
+    email: { label: 'Email', url: 'mailto:hello@moyan.blog', username: 'hello@moyan.blog' },
+  },
+  
+  // 分页配置
+  pagination: {
+    postsPerPage: 10,
+  },
+} as const;
+
+// 首页配置
+export const homeConfig = {
+  hero: {
+    badge: '记录思考，分享生活',
+    title: {
+      line1: '在文字中',
+      line2: '寻找',
+      line3: '自己',
+    },
+    description: '写作是一种思考的方式，也是一种存在的证明。在这里，我记录技术、生活与那些转瞬即逝的灵感。',
+    primaryButton: {
+      label: '浏览文章',
+      href: '/posts',
+    },
+    secondaryButton: {
+      label: '了解更多',
+      href: '/about',
+    },
+    image: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=600&q=80',
+    stats: {
+      label: '篇文章',
+    },
+  },
+  
+  featured: {
+    badge: '精选文章',
+    title: '最新思考',
+    viewAll: {
+      label: '查看全部文章',
+      href: '/posts',
+    },
+  },
+} as const;
+
+// 文章列表页配置
+export const postsConfig = {
+  hero: {
+    badge: '探索与发现',
+    title: {
+      line1: '所有',
+      line2: '文章',
+    },
+    description: '每一篇文章都是一次对话，在这里你可以找到关于技术、设计与生活的思考。',
+  },
+  
+  filter: {
+    postsCountLabel: '共 {count} 篇文章',
+    emptyState: '该分类下暂无文章',
+  },
+  
+  pagination: {
+    prevLabel: '上一页',
+    nextLabel: '下一页',
+  },
+} as const;
+
+// 关于页配置
+export const aboutConfig = {
+  hero: {
+    badge: '关于我',
+    title: {
+      line1: '你好，',
+      line2: '我是',
+      highlight: '墨言',
+    },
+  },
+  
+  sections: {
+    aboutBlog: {
+      title: '关于这个博客',
+      paragraphs: [
+        '墨言是我个人博客的名字，取自"墨写千言"之意。这里记录我在技术探索、设计思考和生活中的所见所闻。',
+        '我是一名前端工程师，专注于工程化、架构设计和用户体验。工作之余，我喜欢阅读、旅行和摄影。',
+      ],
+    },
+    
+    techStack: {
+      title: '技术栈',
+      items: [
+        { category: '前端框架', items: 'React、Vue、Astro' },
+        { category: '工程化', items: 'Vite、Webpack、Turborepo' },
+        { category: '样式', items: 'Tailwind CSS、CSS Modules' },
+        { category: '后端', items: 'Node.js、Python' },
+        { category: '部署', items: 'Vercel、Docker' },
+      ],
+    },
+    
+    contact: {
+      title: '联系我',
+      description: '如果你对我的文章有任何想法，或者想讨论技术问题，欢迎通过以下方式联系我：',
+      links: [
+        { platform: 'GitHub', url: '#', username: '@moyan' },
+        { platform: 'Twitter', url: '#', username: '@moyan_dev' },
+        { platform: 'Email', url: 'mailto:hello@moyan.blog', username: 'hello@moyan.blog' },
+      ],
+    },
+  },
+} as const;
+
+// Footer 配置
+export const footerConfig = {
+  description: '记录技术、生活与那些转瞬即逝的灵感。在文字中寻找自己，在分享中连接世界。',
+  
+  sections: {
+    navigation: {
+      title: '导航',
+      links: [
+        { label: '首页', href: '/' },
+        { label: '文章', href: '/posts' },
+        { label: '关于', href: '/about' },
+      ],
+    },
+    
+    contact: {
+      title: '联系',
+      links: [
+        { label: 'GitHub', href: '#' },
+        { label: 'Twitter', href: '#' },
+        { label: 'Email', href: '#' },
+      ],
+    },
+  },
+} as const;
+
+// 文章卡片配置
+export const postCardConfig = {
+  readMoreLabel: '阅读更多',
+  featuredBadge: '精选',
+  author: {
+    name: '墨言',
+    role: '前端工程师',
+  },
+} as const;
