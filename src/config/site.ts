@@ -199,3 +199,20 @@ export const shareConfig = {
     successMessage: '链接已复制到剪贴板',
   },
 } as const;
+
+// 订阅配置
+export const newsletterConfig = {
+  enabled: true,
+  title: '订阅周刊',
+  description: '每周精选技术文章、设计灵感与生活思考，直接送达你的邮箱。',
+  placeholder: 'your@email.com',
+  buttonLabel: '订阅',
+  successMessage: '订阅成功！请检查你的邮箱确认订阅。',
+  // 使用 Buttondown 服务（推荐）
+  // 注册地址：https://buttondown.email
+  // 注册后将你的用户名填入下方
+  formAction: 'https://buttondown.email/api/emails/embed-subscribe/YOUR_USERNAME',
+  // 或者使用其他服务：
+  // ConvertKit: 'https://app.convertkit.com/forms/YOUR_FORM_ID/subscriptions'
+  // Mailchimp: 'https://YOUR_USERNAME.us1.list-manage.com/subscribe/post?u=XXX&id=XXX'
+} as const;

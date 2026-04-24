@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
-import { siteConfig, homeConfig } from '../config/site';
+import { siteConfig, homeConfig, newsletterConfig } from '../config/site';
 
 const allPosts = await getCollection('posts');
 const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -128,4 +128,51 @@ const { marqueeTags } = siteConfig;
       </div>
     </div>
   </section>
+
+  <!-- Newsletter Section -->
+  {newsletterConfig.enabled && (
+    <section class="py-24 border-t" style="border-color: var(--border-color); background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-elevated) 100%);">
+      <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="scroll-reveal">
+          <div class="inline-flex items-center gap-2 border px-4 py-2 mb-6" style="background-color: var(--bg-elevated); border-color: var(--border-color);">
+            <svg class="w-4 h-4 text-cta" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            <span class="text-sm font-medium" style="color: var(--text-muted);">每周更新</span>
+          </div>
+          <h2 class="font-display text-4xl md:text-5xl font-bold mb-4" style="color: var(--text-primary);">
+            {newsletterConfig.title}
+          </h2>
+          <p class="text-lg mb-8 max-w-lg mx-auto" style="color: var(--text-muted);">
+            {newsletterConfig.description}
+          </p>
+          
+          <form 
+            action={newsletterConfig.formAction}
+            method="post"
+            target="_blank"
+            class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
+          >
+            <input
+              type="email"
+              name="email"
+              placeholder={newsletterConfig.placeholder}
+              required
+              class="flex-1 px-4 py-3 border outline-none focus:border-cta transition-colors"
+              style="background-color: var(--bg-primary); border-color: var(--border-color); color: var(--text-primary);"
+            />
+            <button
+              type="submit"
+              class="px-6 py-3 font-medium transition-colors whitespace-nowrap"
+              style="background-color: var(--text-primary); color: var(--bg-primary);"
+            >
+              {newsletterConfig.buttonLabel}
+            </button>
+          </form>
+          
+          <p class="text-sm mt-4" style="color: var(--text-muted);">
+            无垃圾邮件，随时取消订阅
+          </p>
+        </div>
+      </div>
+    </section>
+  )}
 </BaseLayout>
