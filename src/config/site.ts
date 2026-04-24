@@ -200,6 +200,14 @@ export const shareConfig = {
   },
 } as const;
 
+// 兜底封面配置
+export const fallbackConfig = {
+  // 当文章封面图片失效时使用的兜底图片
+  cover: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800&q=80',
+  // 可选：使用本地图片（推荐下载到 public/images/fallback-cover.jpg）
+  // cover: '/images/fallback-cover.jpg',
+} as const;
+
 // 订阅配置
 export const newsletterConfig = {
   enabled: true,
