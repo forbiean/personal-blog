@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import { formatDate } from '../utils/date';
+import { siteConfig, shareConfig } from '../config/site';
 
 interface Props {
   title: string;
@@ -14,7 +15,7 @@ interface Props {
 
 const { title, description, pubDate, category, tags = [], cover, readingTime = 5 } = Astro.props;
 ---
-<BaseLayout title={`${title} | 墨言`} description={description}>
+<BaseLayout title={`${title} | ${siteConfig.name}`} description={description}>
   <!-- Progress Bar -->
   <div class="progress-bar" id="progressBar" style="width: 0%"></div>
 
@@ -37,11 +38,11 @@ const { title, description, pubDate, category, tags = [], cover, readingTime = 5
         </h1>
         <div class="flex items-center gap-4 pb-8 border-b" style="border-color: var(--border-color);">
           <div class="w-12 h-12 flex items-center justify-center" style="background-color: var(--text-primary);">
-            <span class="text-sm font-bold" style="color: var(--bg-primary);">墨</span>
+            <span class="text-sm font-bold" style="color: var(--bg-primary);">{siteConfig.logo}</span>
           </div>
           <div>
-            <div class="font-medium" style="color: var(--text-primary);">墨言</div>
-            <div class="text-sm" style="color: var(--text-muted);">前端工程师 · 专注工程化与架构设计</div>
+            <div class="font-medium" style="color: var(--text-primary);">{siteConfig.author.name}</div>
+            <div class="text-sm" style="color: var(--text-muted);">{siteConfig.author.role} · 专注工程化与架构设计</div>
           </div>
         </div>
       </div>
@@ -75,13 +76,24 @@ const { title, description, pubDate, category, tags = [], cover, readingTime = 5
             <div class="mt-8 pt-8 border-t" style="border-color: var(--border-color);">
               <h4 class="font-display font-bold text-sm uppercase tracking-wider mb-4" style="color: var(--text-muted);">分享</h4>
               <div class="flex items-center gap-3">
-                <button class="w-9 h-9 flex items-center justify-center border transition-colors hover:text-cta" style="border-color: var(--border-color); color: var(--text-muted);">
+                <button 
+                  id="share-twitter" 
+                  class="w-9 h-9 flex items-center justify-center border transition-colors hover:text-cta cursor-pointer" 
+                  style="border-color: var(--border-color); color: var(--text-muted);"
+                  title={shareConfig.twitter.label}
+                >
                   <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
                 </button>
-                <button class="w-9 h-9 flex items-center justify-center border transition-colors hover:text-cta" style="border-color: var(--border-color); color: var(--text-muted);">
+                <button 
+                  id="share-copy" 
+                  class="w-9 h-9 flex items-center justify-center border transition-colors hover:text-cta cursor-pointer" 
+                  style="border-color: var(--border-color); color: var(--text-muted);"
+                  title={shareConfig.copyLink.label}
+                >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                 </button>
               </div>
+              <div id="share-toast" class="hidden mt-3 text-sm text-cta">{shareConfig.copyLink.successMessage}</div>
             </div>
           </div>
         </aside>
@@ -108,12 +120,12 @@ const { title, description, pubDate, category, tags = [], cover, readingTime = 5
           <div class="scroll-reveal mt-12 p-8 border" style="background-color: var(--bg-surface); border-color: var(--border-color);">
             <div class="flex items-start gap-6">
               <div class="w-16 h-16 flex items-center justify-center flex-shrink-0" style="background-color: var(--text-primary);">
-                <span class="text-xl font-bold" style="color: var(--bg-primary);">墨</span>
+                <span class="text-xl font-bold" style="color: var(--bg-primary);">{siteConfig.logo}</span>
               </div>
               <div>
                 <h4 class="font-display text-xl font-bold mb-2" style="color: var(--text-primary);">关于作者</h4>
                 <p class="leading-relaxed mb-4" style="color: var(--text-muted);">
-                  墨言，前端工程师，热爱探索技术与人文的交叉点。相信好的代码应该像好的文章一样——清晰、优雅、有表达力。
+                  {siteConfig.author.name}，{siteConfig.author.role}，热爱探索技术与人文的交叉点。相信好的代码应该像好的文章一样——清晰、优雅、有表达力。
                 </p>
                 <div class="flex items-center gap-4">
                   <a href="/posts" class="text-cta text-sm font-medium hover:underline">查看更多文章</a>
@@ -136,6 +148,50 @@ const { title, description, pubDate, category, tags = [], cover, readingTime = 5
         const bar = document.getElementById('progressBar');
         if (bar) bar.style.width = progress + '%';
       });
+
+      // Share functionality
+      const twitterBtn = document.getElementById('share-twitter');
+      const copyBtn = document.getElementById('share-copy');
+      const toast = document.getElementById('share-toast');
+
+      // Share to Twitter
+      if (twitterBtn) {
+        twitterBtn.addEventListener('click', () => {
+          const url = encodeURIComponent(window.location.href);
+          const text = encodeURIComponent(document.title);
+          window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank', 'width=600,height=400');
+        });
+      }
+
+      // Copy link to clipboard
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            showToast();
+          } catch (err) {
+            // Fallback for older browsers
+            const input = document.createElement('input');
+            input.value = window.location.href;
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            showToast();
+          }
+        });
+      }
+
+      function showToast() {
+        if (toast) {
+          toast.classList.remove('hidden');
+          setTimeout(() => {
+            toast.classList.add('hidden');
+          }, 2000);
+        }
+      }
 
       // Generate TOC from headings
       const article = document.querySelector('.article-content');
