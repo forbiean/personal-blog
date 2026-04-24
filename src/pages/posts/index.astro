@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { siteConfig, postsConfig, postCardConfig } from '../../config/site';
+import { siteConfig, postsConfig, postCardConfig, fallbackConfig } from '../../config/site';
 
 const allPosts = await getCollection('posts');
 const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -103,15 +103,16 @@ const POSTS_PER_PAGE = pagination.postsPerPage;
     </div>
   </div>
 
-  <script is:inline define:vars={{ 
-    postsDataJson: JSON.stringify(postsData), 
-    postsPerPage: POSTS_PER_PAGE, 
-    authorName: postCardConfig.author.name, 
-    authorRole: postCardConfig.author.role, 
+  <script is:inline define:vars={{
+    postsDataJson: JSON.stringify(postsData),
+    postsPerPage: POSTS_PER_PAGE,
+    authorName: postCardConfig.author.name,
+    authorRole: postCardConfig.author.role,
     readMoreLabel: postCardConfig.readMoreLabel,
     categoriesArray: categories,
     siteLogo: siteConfig.logo,
-    featuredReadMoreLabel: postCardConfig.featuredReadMore.label
+    featuredReadMoreLabel: postCardConfig.featuredReadMore.label,
+    fallbackCover: fallbackConfig.cover
   }}>
     (function() {
       const postsData = JSON.parse(postsDataJson);
@@ -162,11 +163,11 @@ const POSTS_PER_PAGE = pagination.postsPerPage;
         
         if (isFeatured) {
           return '<div class="md:col-span-2 lg:col-span-3 mb-4">' +
-            '<a href="/posts/' + post.slug + '" class="block blog-card group cursor-pointer border scroll-reveal" style="background-color: var(--bg-surface); border-color: var(--border-color);">' +
-              '<div class="grid md:grid-cols-2">' +
-                '<div class="overflow-hidden aspect-[4/3] md:aspect-auto">' +
-                  '<img src="' + (post.cover || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80') + '" alt="' + post.title + '" class="card-image w-full h-full object-cover transition-transform duration-700" />' +
-                '</div>' +
+          '<a href="/posts/' + post.slug + '" class="block blog-card group cursor-pointer border scroll-reveal" style="background-color: var(--bg-surface); border-color: var(--border-color);">' +
+            '<div class="grid md:grid-cols-2">' +
+              '<div class="overflow-hidden aspect-[4/3] md:aspect-auto">' +
+                '<img src="' + (post.cover || fallbackCover) + '" alt="' + post.title + '" class="card-image w-full h-full object-cover transition-transform duration-700" onerror="this.src=\'' + fallbackCover + '\'; this.onerror=null;" />' +
+              '</div>' +
                 '<div class="p-8 md:p-12 flex flex-col justify-center">' +
                   '<div class="flex items-center gap-3 mb-4">' +
                     '<span class="tag-badge px-3 py-1 text-xs font-semibold ' + badgeClass + '">' + post.category + '</span>' +
@@ -201,7 +202,7 @@ const POSTS_PER_PAGE = pagination.postsPerPage;
         
         return '<a href="/posts/' + post.slug + '" class="block blog-card group cursor-pointer border scroll-reveal" style="background-color: var(--bg-surface); border-color: var(--border-color);">' +
           '<div class="overflow-hidden aspect-[16/10]">' +
-            '<img src="' + (post.cover || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&q=80') + '" alt="' + post.title + '" class="card-image w-full h-full object-cover transition-transform duration-700" />' +
+            '<img src="' + (post.cover || fallbackCover) + '" alt="' + post.title + '" class="card-image w-full h-full object-cover transition-transform duration-700" onerror="this.src=\'' + fallbackCover + '\'; this.onerror=null;" />' +
           '</div>' +
           '<div class="p-6">' +
             '<div class="flex items-center gap-3 mb-3">' +
