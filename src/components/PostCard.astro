@@ -1,5 +1,6 @@
 ---
 import { formatDateShort } from '../utils/date';
+import { siteConfig, postCardConfig } from '../config/site';
 
 interface Props {
   title: string;
@@ -41,14 +42,20 @@ const badgeClass = categoryColors[category] || 'bg-cta/10 text-cta';
         <p class="font-serif text-lg leading-relaxed mb-6" style="color: var(--text-muted);">
           {excerpt}
         </p>
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 flex items-center justify-center" style="background-color: var(--text-primary);">
-            <span class="text-sm font-bold" style="color: var(--bg-primary);">墨</span>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 flex items-center justify-center" style="background-color: var(--text-primary);">
+              <span class="text-sm font-bold" style="color: var(--bg-primary);">{siteConfig.logo}</span>
+            </div>
+            <div>
+              <div class="font-medium" style="color: var(--text-primary);">{postCardConfig.author.name}</div>
+              <div class="text-sm" style="color: var(--text-muted);">{postCardConfig.author.role}</div>
+            </div>
           </div>
-          <div>
-            <div class="font-medium" style="color: var(--text-primary);">墨言</div>
-            <div class="text-sm" style="color: var(--text-muted);">前端工程师</div>
-          </div>
+          <span class="flex items-center gap-2 text-cta font-medium group-hover:gap-3 transition-all">
+            {postCardConfig.featuredReadMore.label}
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+          </span>
         </div>
       </div>
     </div>

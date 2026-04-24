@@ -180,4 +180,9 @@ export const postCardConfig = {
     name: '墨言',
     role: '前端工程师',
   },
+  // 精选文章阅读更多链接配置
+  featuredReadMore: {
+    label: '阅读全文',
+    href: '/posts',
+  },
 } as const;
