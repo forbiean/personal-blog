@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>墨言 | 个人博客</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#18181B',
+                        secondary: '#3F3F46',
+                        cta: '#2563EB',
+                        background: '#FAFAFA',
+                        surface: '#FFFFFF',
+                        text: '#09090B',
+                        textMuted: '#71717A',
+                        accent: {
+                            red: '#DC2626',
+                            blue: '#2563EB',
+                            yellow: '#EAB308',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        body: ['Archivo', 'sans-serif'],
+                        serif: ['Newsreader', 'serif'],
+                    },
+                    animation: {
+                        'marquee': 'marquee 25s linear infinite',
+                        'marquee-reverse': 'marquee-reverse 25s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 12s linear infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        },
+                        'marquee-reverse': {
+                            '0%': { transform: 'translateX(-100%)' },
+                            '100%': { transform: 'translateX(0%)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAFAFA;
+            color: #09090B;
+        }
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .blog-card {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .blog-card:hover {
+            transform: translateY(-8px);
+        }
+        .blog-card:hover .card-image {
+            transform: scale(1.05);
+        }
+        .blog-card:hover .read-more-arrow {
+            transform: translateX(4px);
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #09090B;
+            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .tag-badge {
+            transition: all 0.2s ease;
+        }
+        .tag-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1rem;
+        }
+        .text-stroke {
+            -webkit-text-stroke: 2px #09090B;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-stroke:hover {
+            -webkit-text-fill-color: #09090B;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .scroll-reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body class="font-body antialiased">
+    <!-- Grain Texture Overlay -->
+    <div class="grain-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-black/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="#" class="flex items-center gap-3 group cursor-pointer">
+                    <div class="w-10 h-10 bg-primary flex items-center justify-center transform group-hover:rotate-12 transition-transform duration-300">
+                        <span class="font-display text-white text-lg font-bold">墨</span>
+                    </div>
+                    <span class="font-display text-2xl font-bold text-text">墨言</span>
+                </a>
+                <div class="hidden md:flex items-center gap-10">
+                    <a href="#home" class="nav-link text-text font-medium cursor-pointer">首页</a>
+                    <a href="#articles" class="nav-link text-text font-medium cursor-pointer">文章</a>
+                    <a href="#about" class="nav-link text-text font-medium cursor-pointer">关于</a>
+                    <a href="#newsletter" class="nav-link text-text font-medium cursor-pointer">订阅</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="w-10 h-10 flex items-center justify-center text-text hover:bg-black/5 rounded-full transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </button>
+                    <a href="#newsletter" class="hidden sm:inline-flex bg-primary hover:bg-secondary text-white px-6 py-2.5 font-medium transition-colors cursor-pointer">
+                        订阅博客
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="pt-32 pb-20 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="hero-grid items-center min-h-[70vh]">
+                <!-- Left Content -->
+                <div class="col-span-12 lg:col-span-7 relative z-10">
+                    <div class="scroll-reveal">
+                        <div class="inline-flex items-center gap-2 bg-white border border-black/10 px-4 py-2 mb-8">
+                            <span class="w-2 h-2 bg-cta rounded-full animate-pulse"></span>
+                            <span class="text-sm font-medium text-textMuted">记录思考，分享生活</span>
+                        </div>
+                        <h1 class="font-display text-6xl md:text-7xl lg:text-8xl font-bold text-text leading-[0.95] mb-8">
+                            在文字中<br>
+                            <span class="text-stroke cursor-default">寻找</span>自己
+                        </h1>
+                        <p class="font-serif text-xl md:text-2xl text-textMuted leading-relaxed mb-10 max-w-lg italic">
+                            "写作是一种思考的方式，也是一种存在的证明。在这里，我记录技术、生活与那些转瞬即逝的灵感。"
+                        </p>
+                        <div class="flex flex-wrap gap-4">
+                            <a href="#articles" class="bg-primary hover:bg-secondary text-white px-8 py-4 font-medium transition-all duration-300 hover:shadow-xl cursor-pointer inline-flex items-center gap-2">
+                                浏览文章
+                                <svg class="w-5 h-5 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                            </a>
+                            <a href="#about" class="border-2 border-primary text-primary hover:bg-primary hover:text-white px-8 py-4 font-medium transition-all duration-300 cursor-pointer">
+                                了解更多
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Visual -->
+                <div class="col-span-12 lg:col-span-5 relative mt-12 lg:mt-0">
+                    <div class="relative animate-float">
+                        <!-- Main Image -->
+                        <div class="relative aspect-[4/5] bg-secondary overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=600&q=80" alt="博客主图" class="w-full h-full object-cover mix-blend-multiply opacity-90">
+                            <div class="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent"></div>
+                        </div>
+                        <!-- Floating Elements -->
+                        <div class="absolute -top-6 -right-6 w-24 h-24 bg-cta flex items-center justify-center animate-spin-slow">
+                            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                        </div>
+                        <div class="absolute -bottom-4 -left-4 bg-white border-2 border-primary p-4 shadow-xl">
+                            <div class="font-display text-3xl font-bold text-primary">128</div>
+                            <div class="text-sm text-textMuted">篇文章</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scrolling Tags Marquee -->
+        <div class="mt-20 border-y-2 border-primary py-4 overflow-hidden">
+            <div class="flex whitespace-nowrap">
+                <div class="animate-marquee flex items-center gap-8 px-4">
+                    <span class="font-display text-4xl font-bold text-stroke">技术</span>
+                    <span class="text-cta text-2xl">*</span>
+                    <span class="font-display text-4xl font-bold text-stroke">设计</span>
+                    <span class="text-accent-red text-2xl">*</span>
+                    <span class="font-display text-4xl font-bold text-stroke">生活</span>
+                    <span class="text-accent-yellow text-2xl">*</span>
+                    <span class="font-display text-4xl font-bold text-stroke">思考</span>
+                    <span class="text-cta text-2xl">*</span>
+                    <span class="font-display text-4xl font-bold text-stroke">阅读</span>
+                    <span class="text-accent-red text-2xl">*</span>
+                    <span class="font-display text-4xl font-bold text-stroke">旅行</span>
+                    <span class="text-accent-yellow text-2xl">*</span>
+                </div>
+                <div class="animate-marquee flex items-center gap-8 px-4" aria-hidden="true">
+                    <span class="font-display text-4xl font-bold text-stroke">技术</span>
+                    <span class="text-cta text-2xl">*</span>
+                    <span class="font-display text-4xl font-bold text-stroke">设计</span>
+                    <span class="text-accent-red text-2xl">*</span>
+                    <span class="font-display text-4xl font-bold text-stroke">生活</span>
+                    <span class="text-accent-yellow text-2xl">*</span>
+                    <span class="font-display text-4xl font-bold text-stroke">思考</span>
+                    <span class="text-cta text-2xl">*</span>
+                    <span class="font-display text-4xl font-bold text-stroke">阅读</span>
+                    <span class="text-accent-red text-2xl">*</span>
+                    <span class="font-display text-4xl font-bold text-stroke">旅行</span>
+                    <span class="text-accent-yellow text-2xl">*</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Articles -->
+    <section id="articles" class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 scroll-reveal">
+                <div>
+                    <span class="inline-block bg-cta/10 text-cta px-4 py-2 text-sm font-semibold mb-4">精选文章</span>
+                    <h2 class="font-display text-5xl md:text-6xl font-bold text-text">最新思考</h2>
+                </div>
+                <a href="#" class="mt-6 md:mt-0 inline-flex items-center gap-2 text-text font-medium hover:text-cta transition-colors cursor-pointer group">
+                    查看全部文章
+                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                </a>
+            </div>
+            
+            <!-- Featured Post (Large) -->
+            <div class="scroll-reveal mb-12">
+                <article class="blog-card group cursor-pointer bg-white border border-black/5">
+                    <div class="grid md:grid-cols-2">
+                        <div class="overflow-hidden aspect-[4/3] md:aspect-auto">
+                            <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80" alt="文章封面" class="card-image w-full h-full object-cover transition-transform duration-700">
+                        </div>
+                        <div class="p-8 md:p-12 flex flex-col justify-center">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">技术</span>
+                                <span class="text-textMuted text-sm">2024年3月15日</span>
+                                <span class="text-textMuted text-sm">8 分钟阅读</span>
+                            </div>
+                            <h3 class="font-display text-3xl md:text-4xl font-bold text-text mb-4 group-hover:text-cta transition-colors leading-tight">
+                                从零构建现代前端工程化体系
+                            </h3>
+                            <p class="font-serif text-textMuted text-lg leading-relaxed mb-6">
+                                探讨如何在大型项目中建立可维护的前端架构，包括模块化设计、组件化开发、自动化测试等核心实践...
+                            </p>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-primary flex items-center justify-center">
+                                    <span class="text-white text-sm font-bold">墨</span>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-text">墨言</div>
+                                    <div class="text-sm text-textMuted">前端工程师</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            
+            <!-- Article Grid -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Article 1 -->
+                <article class="blog-card scroll-reveal group cursor-pointer bg-white border border-black/5">
+                    <div class="overflow-hidden aspect-[16/10]">
+                        <img src="https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=600&q=80" alt="文章封面" class="card-image w-full h-full object-cover transition-transform duration-700">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="tag-badge bg-accent-red/10 text-accent-red px-3 py-1 text-xs font-semibold">设计</span>
+                            <span class="text-textMuted text-sm">3月10日</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-text mb-3 group-hover:text-cta transition-colors leading-tight">
+                            色彩心理学在UI设计中的应用
+                        </h3>
+                        <p class="text-textMuted text-sm leading-relaxed mb-4">
+                            深入理解色彩如何影响用户情绪与行为，以及如何在设计中运用色彩理论...
+                        </p>
+                        <div class="flex items-center gap-2 text-cta font-medium text-sm">
+                            阅读更多
+                            <svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- Article 2 -->
+                <article class="blog-card scroll-reveal group cursor-pointer bg-white border border-black/5" style="transition-delay: 100ms;">
+                    <div class="overflow-hidden aspect-[16/10]">
+                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="文章封面" class="card-image w-full h-full object-cover transition-transform duration-700">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="tag-badge bg-accent-yellow/10 text-accent-yellow px-3 py-1 text-xs font-semibold">生活</span>
+                            <span class="text-textMuted text-sm">3月5日</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-text mb-3 group-hover:text-cta transition-colors leading-tight">
+                            独自旅行的意义与收获
+                        </h3>
+                        <p class="text-textMuted text-sm leading-relaxed mb-4">
+                            分享我独自穿越川西的经历，以及在旅途中那些改变人生观的瞬间...
+                        </p>
+                        <div class="flex items-center gap-2 text-cta font-medium text-sm">
+                            阅读更多
+                            <svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- Article 3 -->
+                <article class="blog-card scroll-reveal group cursor-pointer bg-white border border-black/5" style="transition-delay: 200ms;">
+                    <div class="overflow-hidden aspect-[16/10]">
+                        <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600&q=80" alt="文章封面" class="card-image w-full h-full object-cover transition-transform duration-700">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">阅读</span>
+                            <span class="text-textMuted text-sm">2月28日</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-text mb-3 group-hover:text-cta transition-colors leading-tight">
+                            2024年值得阅读的10本技术书籍
+                        </h3>
+                        <p class="text-textMuted text-sm leading-relaxed mb-4">
+                            精选过去一年内对我影响最深的技术书籍，涵盖架构、算法与工程文化...
+                        </p>
+                        <div class="flex items-center gap-2 text-cta font-medium text-sm">
+                            阅读更多
+                            <svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- Article 4 -->
+                <article class="blog-card scroll-reveal group cursor-pointer bg-white border border-black/5">
+                    <div class="overflow-hidden aspect-[16/10]">
+                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&q=80" alt="文章封面" class="card-image w-full h-full object-cover transition-transform duration-700">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="tag-badge bg-accent-red/10 text-accent-red px-3 py-1 text-xs font-semibold">设计</span>
+                            <span class="text-textMuted text-sm">2月20日</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-text mb-3 group-hover:text-cta transition-colors leading-tight">
+                            极简主义设计的本质
+                        </h3>
+                        <p class="text-textMuted text-sm leading-relaxed mb-4">
+                            少即是多？探讨极简设计背后的哲学思考与实践方法论...
+                        </p>
+                        <div class="flex items-center gap-2 text-cta font-medium text-sm">
+                            阅读更多
+                            <svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- Article 5 -->
+                <article class="blog-card scroll-reveal group cursor-pointer bg-white border border-black/5" style="transition-delay: 100ms;">
+                    <div class="overflow-hidden aspect-[16/10]">
+                        <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=600&q=80" alt="文章封面" class="card-image w-full h-full object-cover transition-transform duration-700">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">技术</span>
+                            <span class="text-textMuted text-sm">2月15日</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-text mb-3 group-hover:text-cta transition-colors leading-tight">
+                            TypeScript 高级类型体操指南
+                        </h3>
+                        <p class="text-textMuted text-sm leading-relaxed mb-4">
+                            从条件类型到模板字面量类型，掌握TypeScript类型系统的核心技巧...
+                        </p>
+                        <div class="flex items-center gap-2 text-cta font-medium text-sm">
+                            阅读更多
+                            <svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- Article 6 -->
+                <article class="blog-card scroll-reveal group cursor-pointer bg-white border border-black/5" style="transition-delay: 200ms;">
+                    <div class="overflow-hidden aspect-[16/10]">
+                        <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=80" alt="文章封面" class="card-image w-full h-full object-cover transition-transform duration-700">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="tag-badge bg-accent-yellow/10 text-accent-yellow px-3 py-1 text-xs font-semibold">思考</span>
+                            <span class="text-textMuted text-sm">2月8日</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-text mb-3 group-hover:text-cta transition-colors leading-tight">
+                            数字游民生活的真实面貌
+                        </h3>
+                        <p class="text-textMuted text-sm leading-relaxed mb-4">
+                            成为数字游民一年后，我想分享那些社交媒体上不会告诉你的真相...
+                        </p>
+                        <div class="flex items-center gap-2 text-cta font-medium text-sm">
+                            阅读更多
+                            <svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-primary text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-cta/20 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-accent-red/20 rounded-full blur-[100px]"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="scroll-reveal">
+                    <span class="inline-block bg-white/10 text-white px-4 py-2 text-sm font-semibold mb-6">关于我</span>
+                    <h2 class="font-display text-5xl md:text-6xl font-bold mb-8 leading-tight">
+                        一个热爱<br>
+                        <span class="text-cta">创造</span>与<span class="text-accent-yellow">思考</span>的人
+                    </h2>
+                    <div class="font-serif text-lg text-white/70 leading-relaxed space-y-4 mb-8">
+                        <p>
+                            你好，我是墨言。一名前端工程师，同时也是文字爱好者。我相信技术与人文的交汇能创造出最美好的事物。
+                        </p>
+                        <p>
+                            这个博客是我思考的记录站。在这里，我分享技术见解、设计感悟、旅行见闻，以及那些在日常生活中迸发的灵感火花。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="bg-white/10 px-4 py-2 text-sm">React</span>
+                        <span class="bg-white/10 px-4 py-2 text-sm">TypeScript</span>
+                        <span class="bg-white/10 px-4 py-2 text-sm">UI Design</span>
+                        <span class="bg-white/10 px-4 py-2 text-sm">摄影</span>
+                        <span class="bg-white/10 px-4 py-2 text-sm">写作</span>
+                        <span class="bg-white/10 px-4 py-2 text-sm">咖啡</span>
+                    </div>
+                </div>
+                <div class="scroll-reveal" style="transition-delay: 100ms;">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white/5 border border-white/10 p-6 hover:bg-white/10 transition-colors">
+                            <div class="font-display text-4xl font-bold text-cta mb-2">5+</div>
+                            <div class="text-white/60">年开发经验</div>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 p-6 hover:bg-white/10 transition-colors">
+                            <div class="font-display text-4xl font-bold text-accent-yellow mb-2">128</div>
+                            <div class="text-white/60">篇文章</div>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 p-6 hover:bg-white/10 transition-colors">
+                            <div class="font-display text-4xl font-bold text-accent-red mb-2">50K</div>
+                            <div class="text-white/60">月度读者</div>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 p-6 hover:bg-white/10 transition-colors">
+                            <div class="font-display text-4xl font-bold text-cta mb-2">12</div>
+                            <div class="text-white/60">个国家</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 scroll-reveal">
+                <span class="inline-block bg-cta/10 text-cta px-4 py-2 text-sm font-semibold mb-4">探索话题</span>
+                <h2 class="font-display text-5xl md:text-6xl font-bold text-text">文章分类</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <a href="#" class="scroll-reveal group cursor-pointer bg-white border-2 border-primary p-8 hover:bg-primary hover:text-white transition-all duration-300">
+                    <div class="w-12 h-12 bg-cta/10 group-hover:bg-white/20 flex items-center justify-center mb-4 transition-colors">
+                        <svg class="w-6 h-6 text-cta group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold mb-2">技术</h3>
+                    <p class="text-textMuted group-hover:text-white/70 text-sm">42 篇文章</p>
+                </a>
+                
+                <a href="#" class="scroll-reveal group cursor-pointer bg-white border-2 border-primary p-8 hover:bg-primary hover:text-white transition-all duration-300" style="transition-delay: 100ms;">
+                    <div class="w-12 h-12 bg-accent-red/10 group-hover:bg-white/20 flex items-center justify-center mb-4 transition-colors">
+                        <svg class="w-6 h-6 text-accent-red group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold mb-2">设计</h3>
+                    <p class="text-textMuted group-hover:text-white/70 text-sm">28 篇文章</p>
+                </a>
+                
+                <a href="#" class="scroll-reveal group cursor-pointer bg-white border-2 border-primary p-8 hover:bg-primary hover:text-white transition-all duration-300" style="transition-delay: 200ms;">
+                    <div class="w-12 h-12 bg-accent-yellow/10 group-hover:bg-white/20 flex items-center justify-center mb-4 transition-colors">
+                        <svg class="w-6 h-6 text-accent-yellow group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold mb-2">生活</h3>
+                    <p class="text-textMuted group-hover:text-white/70 text-sm">35 篇文章</p>
+                </a>
+                
+                <a href="#" class="scroll-reveal group cursor-pointer bg-white border-2 border-primary p-8 hover:bg-primary hover:text-white transition-all duration-300" style="transition-delay: 300ms;">
+                    <div class="w-12 h-12 bg-cta/10 group-hover:bg-white/20 flex items-center justify-center mb-4 transition-colors">
+                        <svg class="w-6 h-6 text-cta group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <h3 class="font-display text-2xl font-bold mb-2">阅读</h3>
+                    <p class="text-textMuted group-hover:text-white/70 text-sm">23 篇文章</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section id="newsletter" class="py-24 bg-secondary relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+        
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center scroll-reveal">
+                <span class="inline-block bg-white/10 text-white px-4 py-2 text-sm font-semibold mb-6">保持联系</span>
+                <h2 class="font-display text-5xl md:text-6xl font-bold text-white mb-6">
+                    订阅<span class="text-cta">周刊</span>
+                </h2>
+                <p class="font-serif text-lg text-white/60 mb-10 max-w-xl mx-auto">
+                    每周一封邮件，分享我的最新文章、阅读书单与思考碎片。无垃圾邮件，随时退订。
+                </p>
+                <form class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
+                    <input 
+                        type="email" 
+                        placeholder="输入你的邮箱地址" 
+                        class="flex-1 px-6 py-4 bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:border-cta transition-colors"
+                    >
+                    <button type="submit" class="bg-cta hover:bg-blue-600 text-white px-8 py-4 font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-2">
+                        订阅
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </form>
+                <p class="text-white/40 text-sm mt-4">已有 2,500+ 读者订阅</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-white flex items-center justify-center">
+                            <span class="font-display text-primary text-lg font-bold">墨</span>
+                        </div>
+                        <span class="font-display text-2xl font-bold">墨言</span>
+                    </div>
+                    <p class="text-white/60 max-w-sm mb-6">
+                        记录技术、生活与思考。在文字中寻找自己，在分享中连接世界。
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 bg-white/10 flex items-center justify-center hover:bg-cta transition-colors cursor-pointer">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"></path></svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 flex items-center justify-center hover:bg-cta transition-colors cursor-pointer">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path></svg>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 flex items-center justify-center hover:bg-cta transition-colors cursor-pointer">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path></svg>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-display text-lg font-bold mb-4">导航</h4>
+                    <ul class="space-y-2 text-white/60">
+                        <li><a href="#home" class="hover:text-white transition-colors cursor-pointer">首页</a></li>
+                        <li><a href="#articles" class="hover:text-white transition-colors cursor-pointer">文章</a></li>
+                        <li><a href="#about" class="hover:text-white transition-colors cursor-pointer">关于</a></li>
+                        <li><a href="#newsletter" class="hover:text-white transition-colors cursor-pointer">订阅</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display text-lg font-bold mb-4">话题</h4>
+                    <ul class="space-y-2 text-white/60">
+                        <li><a href="#" class="hover:text-white transition-colors cursor-pointer">技术</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors cursor-pointer">设计</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors cursor-pointer">生活</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors cursor-pointer">阅读</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-white/40 text-sm"> 2024 墨言. 用 ❤ 和咖啡构建.</p>
+                <div class="flex gap-6 text-sm text-white/40">
+                    <a href="#" class="hover:text-white transition-colors cursor-pointer">隐私政策</a>
+                    <a href="#" class="hover:text-white transition-colors cursor-pointer">RSS 订阅</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll reveal animation
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Newsletter form handler
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('感谢订阅！请检查你的邮箱确认订阅。');
+        });
+    </script>
+</body>
+</html>

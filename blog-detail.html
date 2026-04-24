@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>从零构建现代前端工程化体系 | 墨言</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Newsreader:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#18181B',
+                        secondary: '#3F3F46',
+                        cta: '#2563EB',
+                        background: '#FAFAFA',
+                        surface: '#FFFFFF',
+                        text: '#09090B',
+                        textMuted: '#71717A',
+                        accent: {
+                            red: '#DC2626',
+                            blue: '#2563EB',
+                            yellow: '#EAB308',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        body: ['Archivo', 'sans-serif'],
+                        serif: ['Newsreader', 'serif'],
+                    },
+                    animation: {
+                        'marquee': 'marquee 25s linear infinite',
+                        'marquee-reverse': 'marquee-reverse 25s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 12s linear infinite',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        },
+                        'marquee-reverse': {
+                            '0%': { transform: 'translateX(-100%)' },
+                            '100%': { transform: 'translateX(0%)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAFAFA;
+            color: #09090B;
+        }
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .blog-card {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .blog-card:hover {
+            transform: translateY(-8px);
+        }
+        .blog-card:hover .card-image {
+            transform: scale(1.05);
+        }
+        .blog-card:hover .read-more-arrow {
+            transform: translateX(4px);
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #09090B;
+            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .tag-badge {
+            transition: all 0.2s ease;
+        }
+        .tag-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        .text-stroke {
+            -webkit-text-stroke: 2px #09090B;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-stroke:hover {
+            -webkit-text-fill-color: #09090B;
+        }
+        /* Article Content Styles */
+        .article-content h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #09090B;
+            margin-top: 3rem;
+            margin-bottom: 1.25rem;
+            line-height: 1.2;
+        }
+        .article-content h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #09090B;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+        .article-content p {
+            font-family: 'Archivo', sans-serif;
+            font-size: 1.125rem;
+            line-height: 1.8;
+            color: #3F3F46;
+            margin-bottom: 1.5rem;
+        }
+        .article-content blockquote {
+            font-family: 'Newsreader', serif;
+            font-style: italic;
+            font-size: 1.25rem;
+            line-height: 1.7;
+            color: #71717A;
+            border-left: 4px solid #2563EB;
+            padding-left: 1.5rem;
+            margin: 2rem 0;
+        }
+        .article-content ul, .article-content ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+        .article-content li {
+            font-family: 'Archivo', sans-serif;
+            font-size: 1.125rem;
+            line-height: 1.8;
+            color: #3F3F46;
+            margin-bottom: 0.5rem;
+        }
+        .article-content code {
+            font-family: 'Space Grotesk', monospace;
+            background-color: #F4F4F5;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.9em;
+            color: #DC2626;
+        }
+        .article-content pre {
+            background-color: #18181B;
+            color: #FAFAFA;
+            padding: 1.5rem;
+            border-radius: 0;
+            overflow-x: auto;
+            margin: 2rem 0;
+        }
+        .article-content pre code {
+            background-color: transparent;
+            color: #FAFAFA;
+            padding: 0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .article-content img {
+            width: 100%;
+            margin: 2rem 0;
+        }
+        .article-content a {
+            color: #2563EB;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        .article-content a:hover {
+            color: #18181B;
+        }
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background-color: #2563EB;
+            z-index: 100;
+            transition: width 0.1s ease;
+        }
+        .toc-link {
+            transition: all 0.2s ease;
+        }
+        .toc-link:hover {
+            color: #2563EB;
+        }
+        .toc-link.active {
+            color: #2563EB;
+            font-weight: 600;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .scroll-reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body class="font-body antialiased">
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+
+    <!-- Grain Texture Overlay -->
+    <div class="grain-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-black/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="personal-blog.html" class="flex items-center gap-3 group cursor-pointer">
+                    <div class="w-10 h-10 bg-primary flex items-center justify-center transform group-hover:rotate-12 transition-transform duration-300">
+                        <span class="font-display text-white text-lg font-bold">墨</span>
+                    </div>
+                    <span class="font-display text-2xl font-bold text-text">墨言</span>
+                </a>
+                <div class="hidden md:flex items-center gap-10">
+                    <a href="personal-blog.html#home" class="nav-link text-text font-medium cursor-pointer">首页</a>
+                    <a href="blog-list.html" class="nav-link text-text font-medium cursor-pointer">文章</a>
+                    <a href="personal-blog.html#about" class="nav-link text-text font-medium cursor-pointer">关于</a>
+                    <a href="personal-blog.html#newsletter" class="nav-link text-text font-medium cursor-pointer">订阅</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button class="w-10 h-10 flex items-center justify-center text-text hover:bg-black/5 rounded-full transition-colors cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </button>
+                    <a href="personal-blog.html#newsletter" class="hidden sm:inline-flex bg-primary hover:bg-secondary text-white px-6 py-2.5 font-medium transition-colors cursor-pointer">
+                        订阅博客
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Article Header -->
+    <section class="pt-32 pb-16">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="scroll-reveal">
+                <div class="flex items-center gap-3 mb-6">
+                    <a href="blog-list.html" class="text-textMuted hover:text-cta transition-colors text-sm">文章</a>
+                    <span class="text-textMuted">/</span>
+                    <span class="text-textMuted text-sm">技术</span>
+                </div>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">技术</span>
+                    <span class="text-textMuted text-sm">2024年3月15日</span>
+                    <span class="text-textMuted text-sm">8 分钟阅读</span>
+                </div>
+                <h1 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-text leading-[1.1] mb-8">
+                    从零构建现代前端工程化体系
+                </h1>
+                <div class="flex items-center gap-4 pb-8 border-b border-black/10">
+                    <div class="w-12 h-12 bg-primary flex items-center justify-center">
+                        <span class="text-white text-sm font-bold">墨</span>
+                    </div>
+                    <div>
+                        <div class="font-medium text-text">墨言</div>
+                        <div class="text-sm text-textMuted">前端工程师 · 专注工程化与架构设计</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Hero Image -->
+    <section class="pb-16">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="scroll-reveal">
+                <div class="aspect-[21/9] overflow-hidden bg-secondary">
+                    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&q=80" alt="文章封面" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Article Content -->
+    <section class="pb-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-12">
+                <!-- Sidebar TOC -->
+                <aside class="hidden lg:block lg:col-span-3">
+                    <div class="sticky top-28">
+                        <h4 class="font-display font-bold text-sm text-textMuted uppercase tracking-wider mb-4">目录</h4>
+                        <nav class="space-y-2">
+                            <a href="#section1" class="toc-link block text-sm text-textMuted py-1">为什么需要工程化</a>
+                            <a href="#section2" class="toc-link block text-sm text-textMuted py-1">模块化设计</a>
+                            <a href="#section3" class="toc-link block text-sm text-textMuted py-1">组件化开发</a>
+                            <a href="#section4" class="toc-link block text-sm text-textMuted py-1">自动化测试</a>
+                            <a href="#section5" class="toc-link block text-sm text-textMuted py-1">持续集成与部署</a>
+                            <a href="#section6" class="toc-link block text-sm text-textMuted py-1">总结与展望</a>
+                        </nav>
+                        <div class="mt-8 pt-8 border-t border-black/10">
+                            <h4 class="font-display font-bold text-sm text-textMuted uppercase tracking-wider mb-4">分享</h4>
+                            <div class="flex items-center gap-3">
+                                <button class="w-9 h-9 flex items-center justify-center border border-black/10 hover:bg-primary hover:text-white transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                </button>
+                                <button class="w-9 h-9 flex items-center justify-center border border-black/10 hover:bg-primary hover:text-white transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 22c-5.523 0-10-4.477-10-10S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-15v10l8-5-8-5z"/></svg>
+                                </button>
+                                <button class="w-9 h-9 flex items-center justify-center border border-black/10 hover:bg-primary hover:text-white transition-colors cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Main Content -->
+                <article class="lg:col-span-9">
+                    <div class="article-content scroll-reveal max-w-3xl">
+                        <p class="font-serif text-xl md:text-2xl text-textMuted leading-relaxed italic mb-8">
+                            "工程化不是目的，而是手段。它的价值在于让团队能够持续、稳定、高效地交付高质量的产品。"
+                        </p>
+
+                        <p>在现代前端开发中，随着应用规模的不断扩大和团队协作的日益复杂，工程化已经成为不可或缺的一环。本文将系统性地介绍如何从零开始构建一套完整的前端工程化体系。</p>
+
+                        <h2 id="section1">为什么需要工程化</h2>
+                        <p>早期的前端开发往往是一个人、一个编辑器、一个浏览器就能完成的工作。但随着 Web 应用的复杂度呈指数级增长，我们面临了诸多挑战：</p>
+                        <ul>
+                            <li>代码量从几千行增长到几十万行，维护成本急剧上升</li>
+                            <li>团队成员增多，代码风格和规范难以统一</li>
+                            <li>浏览器兼容性、性能优化等问题变得更加复杂</li>
+                            <li>部署流程繁琐，人工操作容易出错</li>
+                        </ul>
+                        <p>工程化的核心目标就是解决这些问题，通过标准化、自动化和工具化来提升开发效率和代码质量。</p>
+
+                        <blockquote>
+                            "好的工程化体系应该像空气一样——当它存在时你感觉不到它，但一旦缺失，一切都会变得困难。"
+                        </blockquote>
+
+                        <h2 id="section2">模块化设计</h2>
+                        <p>模块化是工程化的基石。它将复杂的系统拆分为独立的、可复用的单元，每个单元都有清晰的职责和接口。</p>
+                        <p>在 JavaScript 生态中，我们经历了从 AMD、CMD 到 ES Modules 的演进。如今，ES Modules 已经成为标准，配合现代打包工具如 Vite、Webpack，我们可以实现高效的模块管理和按需加载。</p>
+
+                        <pre><code>// 模块化示例：一个清晰的目录结构
+src/
+  components/     // 通用组件
+  modules/        // 业务模块
+  utils/          // 工具函数
+  services/       // 数据服务
+  styles/         // 全局样式
+  assets/         // 静态资源</code></pre>
+
+                        <h2 id="section3">组件化开发</h2>
+                        <p>组件化是模块化的延伸，它将 UI 拆分为独立的、可复用的组件。现代框架如 React、Vue、Svelte 都提供了强大的组件化支持。</p>
+                        <p>一个设计良好的组件应该具备以下特征：</p>
+                        <ul>
+                            <li><strong>单一职责</strong>：每个组件只做一件事</li>
+                            <li><strong>高内聚低耦合</strong>：组件内部紧密相关，组件之间依赖最小</li>
+                            <li><strong>可配置性</strong>：通过 Props 提供灵活的配置选项</li>
+                            <li><strong>可测试性</strong>：易于编写单元测试和集成测试</li>
+                        </ul>
+
+                        <h2 id="section4">自动化测试</h2>
+                        <p>测试是保证代码质量的关键环节。一个完整的测试体系应该包含多个层次：</p>
+                        <p><strong>单元测试</strong>：针对函数和组件的最小单元进行测试，确保每个部分都能独立正常工作。Jest 和 Vitest 是目前最流行的单元测试框架。</p>
+                        <p><strong>集成测试</strong>：验证多个组件或模块之间的协作是否正常。React Testing Library 和 Vue Test Utils 提供了优秀的组件测试能力。</p>
+                        <p><strong>E2E 测试</strong>：模拟真实用户场景，验证整个应用流程。Cypress 和 Playwright 是现代 E2E 测试的首选工具。</p>
+
+                        <pre><code>// 单元测试示例
+describe('Button Component', () => {
+  it('should render with correct text', () => {
+    render(&lt;Button&gt;Click me&lt;/Button&gt;);
+    expect(screen.getByText('Click me')).toBeInTheDocument();
+  });
+
+  it('should call onClick when clicked', () => {
+    const handleClick = vi.fn();
+    render(&lt;Button onClick={handleClick}&gt;Click me&lt;/Button&gt;);
+    fireEvent.click(screen.getByText('Click me'));
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+});</code></pre>
+
+                        <h2 id="section5">持续集成与部署</h2>
+                        <p>CI/CD 是工程化的最后一公里。它将代码提交、构建、测试、部署等环节串联起来，实现自动化的交付流程。</p>
+                        <p>一个典型的 CI/CD 流程包括：</p>
+                        <ol>
+                            <li>开发者提交代码到 Git 仓库</li>
+                            <li>触发自动化构建，执行代码检查和单元测试</li>
+                            <li>构建产物并部署到测试环境</li>
+                            <li>执行 E2E 测试和人工验收</li>
+                            <li>通过后将代码合并到主分支并部署到生产环境</li>
+                        </ol>
+
+                        <h2 id="section6">总结与展望</h2>
+                        <p>前端工程化是一个持续演进的过程，没有银弹，也没有终点。随着技术的发展，新的工具和方法不断涌现，但核心目标始终不变：提升效率、保证质量、降低风险。</p>
+                        <p>构建工程化体系时，建议从小处着手，逐步完善。不要试图一次性引入所有工具和实践，而是根据团队的实际痛点，选择最适合的解决方案。</p>
+                        <p>未来，随着 AI 辅助编程的兴起，工程化的内涵可能会进一步扩展。但无论如何变化，对代码质量的追求和对开发体验的重视，将始终是工程化的核心价值。</p>
+                    </div>
+
+                    <!-- Tags -->
+                    <div class="scroll-reveal mt-12 pt-8 border-t border-black/10">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="text-sm text-textMuted">标签：</span>
+                            <a href="#" class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">前端工程化</a>
+                            <a href="#" class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">JavaScript</a>
+                            <a href="#" class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">CI/CD</a>
+                            <a href="#" class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">自动化测试</a>
+                        </div>
+                    </div>
+
+                    <!-- Author Card -->
+                    <div class="scroll-reveal mt-12 p-8 bg-white border border-black/5">
+                        <div class="flex items-start gap-6">
+                            <div class="w-16 h-16 bg-primary flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-xl font-bold">墨</span>
+                            </div>
+                            <div>
+                                <h4 class="font-display text-xl font-bold text-text mb-2">关于作者</h4>
+                                <p class="text-textMuted leading-relaxed mb-4">
+                                    墨言，前端工程师，热爱探索技术与人文的交叉点。相信好的代码应该像好的文章一样——清晰、优雅、有表达力。
+                                </p>
+                                <div class="flex items-center gap-4">
+                                    <a href="#" class="text-cta text-sm font-medium hover:underline">查看更多文章</a>
+                                    <a href="#" class="text-cta text-sm font-medium hover:underline">Twitter</a>
+                                    <a href="#" class="text-cta text-sm font-medium hover:underline">GitHub</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Related Articles -->
+    <section class="pb-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="scroll-reveal mb-12">
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-text">相关文章</h2>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <article class="blog-card scroll-reveal group cursor-pointer bg-white border border-black/5">
+                    <div class="overflow-hidden aspect-[16/10]">
+                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&q=80" alt="文章封面" class="card-image w-full h-full object-cover transition-transform duration-700">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">技术</span>
+                            <span class="text-textMuted text-sm">2月28日</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-text mb-3 group-hover:text-cta transition-colors leading-tight">
+                            TypeScript 高级类型体操指南
+                        </h3>
+                        <a href="blog-detail.html" class="flex items-center gap-2 text-cta font-medium text-sm">
+                            阅读更多
+                            <svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <article class="blog-card scroll-reveal group cursor-pointer bg-white border border-black/5" style="transition-delay: 100ms;">
+                    <div class="overflow-hidden aspect-[16/10]">
+                        <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&q=80" alt="文章封面" class="card-image w-full h-full object-cover transition-transform duration-700">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">技术</span>
+                            <span class="text-textMuted text-sm">2月8日</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-text mb-3 group-hover:text-cta transition-colors leading-tight">
+                            Rust 入门：为什么它值得关注
+                        </h3>
+                        <a href="blog-detail.html" class="flex items-center gap-2 text-cta font-medium text-sm">
+                            阅读更多
+                            <svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <article class="blog-card scroll-reveal group cursor-pointer bg-white border border-black/5" style="transition-delay: 200ms;">
+                    <div class="overflow-hidden aspect-[16/10]">
+                        <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&q=80" alt="文章封面" class="card-image w-full h-full object-cover transition-transform duration-700">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="tag-badge bg-cta/10 text-cta px-3 py-1 text-xs font-semibold">技术</span>
+                            <span class="text-textMuted text-sm">1月15日</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-text mb-3 group-hover:text-cta transition-colors leading-tight">
+                            WebAssembly 的现在与未来
+                        </h3>
+                        <a href="blog-detail.html" class="flex items-center gap-2 text-cta font-medium text-sm">
+                            阅读更多
+                            <svg class="w-4 h-4 read-more-arrow transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scrolling Tags Marquee -->
+    <div class="border-y-2 border-primary py-4 overflow-hidden">
+        <div class="flex whitespace-nowrap">
+            <div class="animate-marquee flex items-center gap-8 px-4">
+                <span class="font-display text-4xl font-bold text-stroke">技术</span>
+                <span class="text-cta text-2xl">*</span>
+                <span class="font-display text-4xl font-bold text-stroke">设计</span>
+                <span class="text-accent-red text-2xl">*</span>
+                <span class="font-display text-4xl font-bold text-stroke">生活</span>
+                <span class="text-accent-yellow text-2xl">*</span>
+                <span class="font-display text-4xl font-bold text-stroke">思考</span>
+                <span class="text-cta text-2xl">*</span>
+                <span class="font-display text-4xl font-bold text-stroke">阅读</span>
+                <span class="text-accent-red text-2xl">*</span>
+                <span class="font-display text-4xl font-bold text-stroke">旅行</span>
+                <span class="text-accent-yellow text-2xl">*</span>
+            </div>
+            <div class="animate-marquee flex items-center gap-8 px-4" aria-hidden="true">
+                <span class="font-display text-4xl font-bold text-stroke">技术</span>
+                <span class="text-cta text-2xl">*</span>
+                <span class="font-display text-4xl font-bold text-stroke">设计</span>
+                <span class="text-accent-red text-2xl">*</span>
+                <span class="font-display text-4xl font-bold text-stroke">生活</span>
+                <span class="text-accent-yellow text-2xl">*</span>
+                <span class="font-display text-4xl font-bold text-stroke">思考</span>
+                <span class="text-cta text-2xl">*</span>
+                <span class="font-display text-4xl font-bold text-stroke">阅读</span>
+                <span class="text-accent-red text-2xl">*</span>
+                <span class="font-display text-4xl font-bold text-stroke">旅行</span>
+                <span class="text-accent-yellow text-2xl">*</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-12">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-white flex items-center justify-center">
+                            <span class="font-display text-primary text-lg font-bold">墨</span>
+                        </div>
+                        <span class="font-display text-2xl font-bold">墨言</span>
+                    </div>
+                    <p class="text-white/60 max-w-sm leading-relaxed">
+                        记录技术、生活与那些转瞬即逝的灵感。在文字中寻找自己，在分享中连接世界。
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold mb-4">导航</h4>
+                    <ul class="space-y-2 text-white/60">
+                        <li><a href="personal-blog.html" class="hover:text-white transition-colors">首页</a></li>
+                        <li><a href="blog-list.html" class="hover:text-white transition-colors">文章</a></li>
+                        <li><a href="personal-blog.html#about" class="hover:text-white transition-colors">关于</a></li>
+                        <li><a href="personal-blog.html#newsletter" class="hover:text-white transition-colors">订阅</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold mb-4">联系</h4>
+                    <ul class="space-y-2 text-white/60">
+                        <li><a href="#" class="hover:text-white transition-colors">GitHub</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Twitter</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Email</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/10 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-white/40 text-sm"> 2024 墨言. All rights reserved.</p>
+                <p class="text-white/40 text-sm">用热爱构建，用文字记录</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll Reveal Animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+
+        // Reading Progress Bar
+        window.addEventListener('scroll', () => {
+            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const progress = (scrollTop / scrollHeight) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        });
+
+        // TOC Active State
+        const sections = document.querySelectorAll('.article-content h2[id]');
+        const tocLinks = document.querySelectorAll('.toc-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            tocLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Smooth scroll for TOC links
+        document.querySelectorAll('.toc-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
