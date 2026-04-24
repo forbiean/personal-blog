@@ -37,8 +37,8 @@ export const siteConfig = {
   
   // 社交链接
   socialLinks: {
-    github: { label: 'GitHub', url: '#', username: '@moyan' },
-    twitter: { label: 'Twitter', url: '#', username: '@moyan_dev' },
+    github: { label: 'GitHub', url: 'https://github.com/moyan', username: '@moyan' },
+    twitter: { label: 'Twitter', url: 'https://twitter.com/moyan_dev', username: '@moyan_dev' },
     email: { label: 'Email', url: 'mailto:hello@moyan.blog', username: 'hello@moyan.blog' },
   },
   
@@ -139,8 +139,8 @@ export const aboutConfig = {
       title: '联系我',
       description: '如果你对我的文章有任何想法，或者想讨论技术问题，欢迎通过以下方式联系我：',
       links: [
-        { platform: 'GitHub', url: '#', username: '@moyan' },
-        { platform: 'Twitter', url: '#', username: '@moyan_dev' },
+        { platform: 'GitHub', url: 'https://github.com/moyan', username: '@moyan' },
+        { platform: 'Twitter', url: 'https://twitter.com/moyan_dev', username: '@moyan_dev' },
         { platform: 'Email', url: 'mailto:hello@moyan.blog', username: 'hello@moyan.blog' },
       ],
     },
@@ -164,9 +164,9 @@ export const footerConfig = {
     contact: {
       title: '联系',
       links: [
-        { label: 'GitHub', href: '#' },
-        { label: 'Twitter', href: '#' },
-        { label: 'Email', href: '#' },
+        { label: 'GitHub', href: 'https://github.com/moyan' },
+        { label: 'Twitter', href: 'https://twitter.com/moyan_dev' },
+        { label: 'Email', href: 'mailto:hello@moyan.blog' },
       ],
     },
   },
